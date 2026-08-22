@@ -2,40 +2,58 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-
-// Cache-busting: bump these when the banner files change so browsers and the
-// Next.js image optimizer never serve a stale image.
-const slides = [
-  {
-    id: 0,
-    image: '/banner.png?v=2',
-    href: '/collection/new-arrivals',
-  },
-  {
-    id: 1,
-    image: '/banner-2.png?v=2',
-    href: '/collection/new-arrivals',
-  },
-  {
-    id: 2,
-    image: '/banner-3.png?v=2',
-    href: '/collection/new-arrivals',
-  },
-];
+import { useSiteSettings } from '../store/siteSettingsContext';
 
 const SWIPE_THRESHOLD = 48;
 
 export default function HeroCarousel() {
+  const settings = useSiteSettings();
+  const dbSlides = settings?.heroBanners?.map((banner, index) => ({
+    id: index,
+    image: banner.imageUrl || '/banner.png',
+    href: banner.href || '#',
+    tag: banner.tag || '',
+    title: banner.title || '',
+    description: banner.description || '',
+  })) || [];
+
+  const activeSlides = dbSlides.length > 0 ? dbSlides : [
+    {
+      id: 0,
+      image: '/banner.png?v=2',
+      href: '/collection/new-arrivals',
+      tag: '',
+      title: '',
+      description: '',
+    },
+    {
+      id: 1,
+      image: '/banner-2.png?v=2',
+      href: '/collection/new-arrivals',
+      tag: '',
+      title: '',
+      description: '',
+    },
+    {
+      id: 2,
+      image: '/banner-3.png?v=2',
+      href: '/collection/new-arrivals',
+      tag: '',
+      title: '',
+      description: '',
+    },
+  ];
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const touchStartX = useRef(null);
   const touchStartY = useRef(null);
   const touchDragging = useRef(false);
 
-  const isCarousel = slides.length > 1;
+  const isCarousel = activeSlides.length > 1;
 
   const goToSlide = useCallback((index) => {
-    setCurrentSlide(((index % slides.length) + slides.length) % slides.length);
-  }, []);
+    setCurrentSlide(((index % activeSlides.length) + activeSlides.length) % activeSlides.length);
+  }, [activeSlides.length]);
 
   const nextSlide = useCallback(() => {
     goToSlide(currentSlide + 1);
@@ -49,10 +67,10 @@ export default function HeroCarousel() {
   useEffect(() => {
     if (!isCarousel) return;
     const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
+      setCurrentSlide((prev) => (prev + 1) % activeSlides.length);
     }, 6000);
     return () => clearInterval(interval);
-  }, [currentSlide, isCarousel]);
+  }, [currentSlide, isCarousel, activeSlides.length]);
 
   const handleTouchStart = (e) => {
     const t = e.touches[0];
@@ -95,7 +113,7 @@ export default function HeroCarousel() {
             overflow: 'hidden',
           }}
         >
-          {slides.map((slide, index) => (
+          {activeSlides.map((slide, index) => (
             <Link
               key={slide.id}
               href={slide.href}
@@ -114,7 +132,7 @@ export default function HeroCarousel() {
             >
               <Image
                 src={slide.image}
-                alt={slide.title || 'Hero Banner'}
+                alt={slide.alt || 'Hero Banner'}
                 fill
                 priority
                 sizes="100vw"
@@ -125,54 +143,62 @@ export default function HeroCarousel() {
               />
 
               {/* Text content */}
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  maxWidth: '900px',
-                  margin: '0 auto',
-                  padding: '0 2rem',
-                }}
-              >
-                <span
+              {(slide.tag || slide.title || slide.description) && (
+                <div
                   style={{
-                    color: 'rgba(255,255,255,0.85)',
-                    fontSize: '0.875rem',
-                    fontWeight: 500,
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    marginBottom: '0.75rem',
-                    display: 'block',
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    maxWidth: '900px',
+                    margin: '0 auto',
+                    padding: '0 2rem',
                   }}
                 >
-                  {slide.tag}
-                </span>
-                <h2
-                  style={{
-                    color: '#ffffff',
-                    fontSize: 'clamp(1.75rem, 5vw, 3.5rem)',
-                    fontWeight: 700,
-                    lineHeight: 1.15,
-                    marginBottom: '1rem',
-                    fontFamily: 'var(--font-eb-garamond), serif',
-                  }}
-                >
-                  {slide.title}
-                </h2>
-                <p
-                  style={{
-                    color: 'rgba(255,255,255,0.88)',
-                    fontSize: 'clamp(0.875rem, 1.5vw, 1.125rem)',
-                    maxWidth: '32rem',
-                    lineHeight: 1.6,
-                  }}
-                >
-                  {slide.description}
-                </p>
-              </div>
+                  {slide.tag && (
+                    <span
+                      style={{
+                        color: 'rgba(255,255,255,0.85)',
+                        fontSize: '0.875rem',
+                        fontWeight: 500,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        marginBottom: '0.75rem',
+                        display: 'block',
+                      }}
+                    >
+                      {slide.tag}
+                    </span>
+                  )}
+                  {slide.title && (
+                    <h2
+                      style={{
+                        color: '#ffffff',
+                        fontSize: 'clamp(1.75rem, 5vw, 3.5rem)',
+                        fontWeight: 700,
+                        lineHeight: 1.15,
+                        marginBottom: '1rem',
+                        fontFamily: 'var(--font-eb-garamond), serif',
+                      }}
+                    >
+                      {slide.title}
+                    </h2>
+                  )}
+                  {slide.description && (
+                    <p
+                      style={{
+                        color: 'rgba(255,255,255,0.88)',
+                        fontSize: 'clamp(0.875rem, 1.5vw, 1.125rem)',
+                        maxWidth: '32rem',
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      {slide.description}
+                    </p>
+                  )}
+                </div>
+              )}
             </Link>
           ))}
 
@@ -189,7 +215,7 @@ export default function HeroCarousel() {
                 zIndex: 20,
               }}
             >
-              {slides.map((_, index) => (
+              {activeSlides.map((_, index) => (
                 <button
                   key={index}
                   type="button"

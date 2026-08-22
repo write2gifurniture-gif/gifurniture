@@ -116,6 +116,47 @@ export const siteSettings = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'heroBanners',
+      title: 'Hero Banners',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'heroBanner',
+          title: 'Hero Banner',
+          fields: [
+            defineField({
+              name: 'image',
+              title: 'Banner Image',
+              type: 'image',
+              options: { hotspot: true },
+              fields: [{ name: 'alt', title: 'Alt text', type: 'string' }],
+            }),
+            defineField({
+              name: 'href',
+              title: 'Target Link (URL or relative path)',
+              type: 'string',
+            }),
+            defineField({
+              name: 'tag',
+              title: 'Tag text (optional)',
+              type: 'string',
+            }),
+            defineField({
+              name: 'title',
+              title: 'Heading text (optional)',
+              type: 'string',
+            }),
+            defineField({
+              name: 'description',
+              title: 'Description text (optional)',
+              type: 'string',
+            }),
+          ],
+        },
+      ],
+    }),
   ],
   preview: {
     prepare: () => ({ title: 'Site Settings' }),

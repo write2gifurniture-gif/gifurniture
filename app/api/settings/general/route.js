@@ -28,6 +28,7 @@ const EDITABLE_FIELDS = [
   'shipping',
   'policies',
   'adapters',
+  'heroBanners',
 ];
 
 // GROQ projection that returns a stable, cacheable shape for the storefront.
@@ -36,6 +37,10 @@ const SETTINGS_PROJECTION = `{
   ...,
   "logoUrl": select(logo.asset._ref != null => logo.asset->url),
   "logoAlt": coalesce(logo.alt, ""),
+  heroBanners[]{
+    ...,
+    "imageUrl": select(image.asset._ref != null => image.asset->url)
+  },
   "createdAt": _createdAt,
   "updatedAt": _updatedAt
 }`;
