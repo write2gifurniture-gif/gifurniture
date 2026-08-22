@@ -4,37 +4,45 @@ import Image from 'next/image';
 import { useRef } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-
-const products = [
-
-    {
-        id: 1,
-        title: '2pc Collection',
-        slug: '2pc-collection',
-        image: '/2pc.JPG',
-    },
-    {
-        id: 2,
-        title: '3pc Collection',
-        slug: '3pc-collection',
-        image: '/3pc.JPG',
-    },
-    {
-        id: 3,
-        title: 'Unstitched Collection',
-        slug: 'unstitched',
-        image: '/unstiched.JPG',
-    },
-    {
-        id: 4,
-        title: 'Stitched Collection',
-        slug: 'stitched',
-        image: '/stiched.JPG',
-    },
-];
+import { useSiteSettings } from '../store/siteSettingsContext';
 
 export default function NewArrivals() {
     const carouselRef = useRef(null);
+    const settings = useSiteSettings();
+
+    const dbBests = settings?.homepageBestCategories?.map((item, index) => ({
+        id: item._key || index,
+        title: item.title || '',
+        image: item.imageUrl || '/2pc.JPG',
+        href: item.href || '#'
+    })) || [];
+
+    const activeProducts = dbBests.length > 0 ? dbBests : [
+        {
+            id: 1,
+            title: '2pc Collection',
+            href: '/collection/2pc-collection',
+            image: '/2pc.JPG',
+        },
+        {
+            id: 2,
+            title: '3pc Collection',
+            href: '/collection/3pc-collection',
+            image: '/3pc.JPG',
+        },
+        {
+            id: 3,
+            title: 'Unstitched Collection',
+            href: '/collection/unstitched',
+            image: '/unstiched.JPG',
+        },
+        {
+            id: 4,
+            title: 'Stitched Collection',
+            href: '/collection/stitched',
+            image: '/stiched.JPG',
+        },
+    ];
 
     const scrollCarousel = (direction) => {
         if (carouselRef.current) {
@@ -52,39 +60,16 @@ export default function NewArrivals() {
                 Best Collections
             </h1>
             <div className="flex flex-col lg:flex-row items-center">
-                {/* Left Side: Static Editorial Content */}
-                {/* <div className="w-full lg:w-4/12 flex flex-col items-start space-y-4 md:space-y-6 animate-fade-in-up">
-                    <div className="inline-flex items-center px-3 py-1 bg-surface-container-high rounded-full">
-                        <span className="text-label-sm font-label-sm text-on-surface-variant tracking-wider uppercase">
-                            Established 1994
-                        </span>
-                    </div>
-                    <div className="space-y-2">
-                        <h1 className="font-bold text-display-lg-mobile md:text-display-lg font-headline-md text-primary leading-tight">
-                            NEW IN
-                        </h1>
-                        <p className="text-secondary font-label-md tracking-widest uppercase opacity-80">
-                            Timeless Eastern Craftsmanship
-                        </p>
-                    </div>
-                    <p className="text-body-base font-body-base text-on-surface-variant">
-                        Refresh your collection with this weeks new arrivals discover the lasted article collection highlights and key pieces of the season…
-                    </p>
-                    <Link href="/collection/rings-collection" className="text-sm group bg-primary text-on-primary px-6 py-4 font-label-xs uppercase tracking-[0.2em] w-fit transition-all duration-300 hover:bg-primary-container hover:scale-[1.02]">
-                        SHOP NOW
-                    </Link>
-                </div> */}
-
                 {/* Right Side: Product Carousel */}
                 <div className="w-full relative group">
                     <div
                         ref={carouselRef}
                         className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-5 overflow-x-auto no-scrollbar carousel-container scroll-smooth"
                     >
-                        {products.map((product, index) => (
+                        {activeProducts.map((product, index) => (
                             <Link
                                 key={product.id}
-                                href={`/collection/${product.slug}`}
+                                href={product.href}
                                 className="carousel-item overflow-hidden flex-none group/card rounded-xl cursor-pointer"
                             >
                                 <div className="relative overflow-hidden aspect-[0.73] bg-surface-container">

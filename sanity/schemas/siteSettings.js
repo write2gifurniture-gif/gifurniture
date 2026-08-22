@@ -157,6 +157,85 @@ export const siteSettings = defineType({
         },
       ],
     }),
+    defineField({
+      name: 'homepageBestCategories',
+      title: 'Homepage Best Categories',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'bestCategory',
+          title: 'Best Category Card',
+          fields: [
+            defineField({ name: 'title', title: 'Title', type: 'string' }),
+            defineField({
+              name: 'image',
+              title: 'Image',
+              type: 'image',
+              options: { hotspot: true },
+              fields: [{ name: 'alt', title: 'Alt text', type: 'string' }],
+            }),
+            defineField({ name: 'href', title: 'Redirect Link', type: 'string' }),
+          ],
+        },
+      ],
+    }),
+    defineField({
+      name: 'homepagePopularCategories',
+      title: 'Homepage Popular Categories',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'popularCategory',
+          title: 'Popular Category Card',
+          fields: [
+            defineField({ name: 'name', title: 'Category Name', type: 'string' }),
+            defineField({
+              name: 'image',
+              title: 'Image',
+              type: 'image',
+              options: { hotspot: true },
+              fields: [{ name: 'alt', title: 'Alt text', type: 'string' }],
+            }),
+            defineField({ name: 'link', title: 'Redirect Link', type: 'string' }),
+          ],
+        },
+      ],
+    }),
+    defineField({
+      name: 'homepageProductsSections',
+      title: 'Homepage Product Sections',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'homepageProductsSection',
+          title: 'Products Section',
+          fields: [
+            defineField({ name: 'title', title: 'Section Title', type: 'string' }),
+            defineField({
+              name: 'collectionSlug',
+              title: 'Collection Slug',
+              type: 'string',
+              description: 'Slug of the collection (e.g. new-arrivals, lawn, bags, etc.)',
+            }),
+            defineField({ name: 'maxProducts', title: 'Max Products Limit', type: 'number', initialValue: 8 }),
+            defineField({ name: 'showMoreButton', title: 'Show More Button', type: 'boolean', initialValue: true }),
+            defineField({
+              name: 'gridColumns',
+              title: 'Grid Column count',
+              type: 'object',
+              fields: [
+                defineField({ name: 'desktop', title: 'Desktop Columns', type: 'number', initialValue: 4 }),
+                defineField({ name: 'tablet', title: 'Tablet Columns', type: 'number', initialValue: 3 }),
+                defineField({ name: 'mobile', title: 'Mobile Columns', type: 'number', initialValue: 2 }),
+              ],
+            }),
+          ],
+        },
+      ],
+    }),
   ],
   preview: {
     prepare: () => ({ title: 'Site Settings' }),

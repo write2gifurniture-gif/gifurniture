@@ -18,43 +18,77 @@ import {
   Tag,
   Type,
   FileText,
-  AlertCircle
+  AlertCircle,
+  Eye,
+  Sliders,
+  Grid,
+  Heart
 } from 'lucide-react';
 import Button from '../../../../_components/Admin/Button';
 
+const DEFAULT_BEST_CATEGORIES = [
+  { title: '2pc Collection', href: '/collection/2pc-collection', imageUrl: '/2pc.JPG', imageAssetRef: '' },
+  { title: '3pc Collection', href: '/collection/3pc-collection', imageUrl: '/3pc.JPG', imageAssetRef: '' },
+  { title: 'Unstitched Collection', href: '/collection/unstitched', imageUrl: '/unstiched.JPG', imageAssetRef: '' },
+  { title: 'Stitched Collection', href: '/collection/stitched', imageUrl: '/stiched.JPG', imageAssetRef: '' }
+];
+
+const DEFAULT_POPULAR_CATEGORIES = [
+  { name: 'New Arrivals', link: '/newsarrivals', imageUrl: '/newarrivals-collection.JPG', imageAssetRef: '' },
+  { name: 'Lawn', link: '/lawn', imageUrl: '/lawn-collection.JPG', imageAssetRef: '' },
+  { name: 'Chiffon', link: '/chiffon', imageUrl: '/chiffon-collection.JPG', imageAssetRef: '' },
+  { name: '2PC', link: '/2pc', imageUrl: '/2pc-collection.JPG', imageAssetRef: '' },
+  { name: '3PC', link: '/3pc', imageUrl: '/3pc-collection.JPG', imageAssetRef: '' },
+  { name: 'Bags', link: '/hands-bag', imageUrl: 'https://cdn.sanity.io/images/kb41e1az/production/b63a5bf3764dacd65840844a65bd309148a5fc1d-1204x1600.jpg', imageAssetRef: '' },
+  { name: 'Stiched', link: '/stitched', imageUrl: '/stiched-collection.JPG', imageAssetRef: '' },
+  { name: 'Silk', link: '/silk', imageUrl: '/2pc-collection.JPG', imageAssetRef: '' },
+  { name: 'Organza', link: '/organza', imageUrl: '/3pc-collection.JPG', imageAssetRef: '' }
+];
+
+const DEFAULT_PRODUCT_SECTIONS = [
+  { title: 'New Arrivals', collectionSlug: 'new-arrivals', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } },
+  { title: 'Chiffon', collectionSlug: 'chiffon', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } },
+  { title: 'Lawn', collectionSlug: 'lawn', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } },
+  { title: 'Hands Bag', collectionSlug: 'hands-bag', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } },
+  { title: 'Stiched', collectionSlug: 'stiched', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } },
+  { title: '2PC', collectionSlug: '2pc', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } },
+  { title: '3PC', collectionSlug: '3pc', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } }
+];
+
 const PagesSettingsPage = () => {
   const [selectedPage, setSelectedPage] = useState(null); // null | 'home' | 'about' | 'contact'
+  const [activeTab, setActiveTab] = useState('hero'); // 'hero' | 'best' | 'popular' | 'sections'
+
   const [banners, setBanners] = useState([]);
+  const [bestCategories, setBestCategories] = useState([]);
+  const [popularCategories, setPopularCategories] = useState([]);
+  const [productSections, setProductSections] = useState([]);
+
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error'
-  const [uploadingIndex, setUploadingIndex] = useState(null); // index of banner uploading, or 'new'
+  const [uploadingIndex, setUploadingIndex] = useState(null); // index of asset uploading, or 'new'
   const [generalError, setGeneralError] = useState('');
   
   const fileInputRefs = useRef([]);
   const newFileInputRef = useRef(null);
 
-  // Form for adding a new banner
-  const [newBanner, setNewBanner] = useState({
-    imageAssetRef: '',
-    imageUrl: '',
-    href: '/collection/new-arrivals',
-    tag: '',
-    title: '',
-    description: '',
-    alt: ''
-  });
+  // Forms for adding new items
+  const [newBanner, setNewBanner] = useState({ imageAssetRef: '', imageUrl: '', href: '/collection/new-arrivals', tag: '', title: '', description: '', alt: '' });
+  const [newBestCategory, setNewBestCategory] = useState({ imageAssetRef: '', imageUrl: '', title: '', href: '/collection/new-arrivals', alt: '' });
+  const [newPopularCategory, setNewPopularCategory] = useState({ imageAssetRef: '', imageUrl: '', name: '', link: '/collection/new-arrivals', alt: '' });
+  const [newProductSection, setNewProductSection] = useState({ title: '', collectionSlug: 'new-arrivals', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } });
 
-  // Load existing settings
+  // Load settings on mount
   useEffect(() => {
     const loadSettings = async () => {
       try {
         const res = await fetch('/api/settings/general', { credentials: 'include' });
         const result = await res.json();
         if (result.success && result.settings) {
-          const fetchedBanners = result.settings.heroBanners || [];
-          // Map to local structure
-          setBanners(fetchedBanners.map(b => ({
+          const s = result.settings;
+          
+          setBanners((s.heroBanners || []).map(b => ({
             _key: b._key || Math.random().toString(36).substring(2, 9),
             imageAssetRef: b.image?.asset?._ref || '',
             imageUrl: b.imageUrl || '',
@@ -63,6 +97,37 @@ const PagesSettingsPage = () => {
             title: b.title || '',
             description: b.description || '',
             alt: b.image?.alt || ''
+          })));
+
+          setBestCategories(((s.homepageBestCategories && s.homepageBestCategories.length > 0) ? s.homepageBestCategories : DEFAULT_BEST_CATEGORIES).map(item => ({
+            _key: item._key || Math.random().toString(36).substring(2, 9),
+            imageAssetRef: item.image?.asset?._ref || item.imageAssetRef || '',
+            imageUrl: item.imageUrl || '',
+            title: item.title || '',
+            href: item.href || '',
+            alt: item.image?.alt || item.alt || ''
+          })));
+
+          setPopularCategories(((s.homepagePopularCategories && s.homepagePopularCategories.length > 0) ? s.homepagePopularCategories : DEFAULT_POPULAR_CATEGORIES).map(item => ({
+            _key: item._key || Math.random().toString(36).substring(2, 9),
+            imageAssetRef: item.image?.asset?._ref || item.imageAssetRef || '',
+            imageUrl: item.imageUrl || '',
+            name: item.name || '',
+            link: item.link || '',
+            alt: item.image?.alt || item.alt || ''
+          })));
+
+          setProductSections(((s.homepageProductsSections && s.homepageProductsSections.length > 0) ? s.homepageProductsSections : DEFAULT_PRODUCT_SECTIONS).map(sec => ({
+            _key: sec._key || Math.random().toString(36).substring(2, 9),
+            title: sec.title || '',
+            collectionSlug: sec.collectionSlug || '',
+            maxProducts: sec.maxProducts || 8,
+            showMoreButton: sec.showMoreButton ?? true,
+            gridColumns: {
+              desktop: sec.gridColumns?.desktop || 4,
+              tablet: sec.gridColumns?.tablet || 3,
+              mobile: sec.gridColumns?.mobile || 2
+            }
           })));
         } else {
           setGeneralError('Failed to load page settings data');
@@ -77,7 +142,7 @@ const PagesSettingsPage = () => {
     loadSettings();
   }, []);
 
-  const handleUploadImage = async (e, index) => {
+  const handleUploadImage = async (e, type, index) => {
     const file = e.target.files?.[0];
     if (!file) return;
     
@@ -86,11 +151,7 @@ const PagesSettingsPage = () => {
       return;
     }
 
-    if (index === 'new') {
-      setUploadingIndex('new');
-    } else {
-      setUploadingIndex(index);
-    }
+    setUploadingIndex(`${type}-${index}`);
 
     try {
       const fd = new FormData();
@@ -99,20 +160,28 @@ const PagesSettingsPage = () => {
       const data = await res.json();
       
       if (data.success) {
-        if (index === 'new') {
-          setNewBanner(prev => ({
-            ...prev,
-            imageAssetRef: data.public_id,
-            imageUrl: data.url
-          }));
-        } else {
+        if (type === 'new-banner') {
+          setNewBanner(prev => ({ ...prev, imageAssetRef: data.public_id, imageUrl: data.url }));
+        } else if (type === 'new-best') {
+          setNewBestCategory(prev => ({ ...prev, imageAssetRef: data.public_id, imageUrl: data.url }));
+        } else if (type === 'new-popular') {
+          setNewPopularCategory(prev => ({ ...prev, imageAssetRef: data.public_id, imageUrl: data.url }));
+        } else if (type === 'banner') {
           setBanners(prev => {
             const copy = [...prev];
-            copy[index] = {
-              ...copy[index],
-              imageAssetRef: data.public_id,
-              imageUrl: data.url
-            };
+            copy[index] = { ...copy[index], imageAssetRef: data.public_id, imageUrl: data.url };
+            return copy;
+          });
+        } else if (type === 'best') {
+          setBestCategories(prev => {
+            const copy = [...prev];
+            copy[index] = { ...copy[index], imageAssetRef: data.public_id, imageUrl: data.url };
+            return copy;
+          });
+        } else if (type === 'popular') {
+          setPopularCategories(prev => {
+            const copy = [...prev];
+            copy[index] = { ...copy[index], imageAssetRef: data.public_id, imageUrl: data.url };
             return copy;
           });
         }
@@ -124,31 +193,53 @@ const PagesSettingsPage = () => {
       alert('Upload error occurred');
     } finally {
       setUploadingIndex(null);
-      if (index === 'new' && newFileInputRef.current) {
-        newFileInputRef.current.value = '';
-      } else if (fileInputRefs.current[index]) {
-        fileInputRefs.current[index].value = '';
-      }
+      if (newFileInputRef.current) newFileInputRef.current.value = '';
     }
   };
 
-  const handleBannerChange = (index, field, value) => {
-    setBanners(prev => {
+  const handleItemChange = (listType, index, field, value) => {
+    const setters = {
+      banners: setBanners,
+      best: setBestCategories,
+      popular: setPopularCategories,
+      sections: setProductSections
+    };
+
+    setters[listType](prev => {
       const copy = [...prev];
-      copy[index] = {
-        ...copy[index],
-        [field]: value
-      };
+      if (field.includes('.')) {
+        const [parent, child] = field.split('.');
+        copy[index] = {
+          ...copy[index],
+          [parent]: {
+            ...copy[index][parent],
+            [child]: value
+          }
+        };
+      } else {
+        copy[index] = {
+          ...copy[index],
+          [field]: value
+        };
+      }
       return copy;
     });
   };
 
-  const handleMove = (index, direction) => {
+  const handleMove = (listType, index, direction) => {
+    const states = {
+      banners: [banners, setBanners],
+      best: [bestCategories, setBestCategories],
+      popular: [popularCategories, setPopularCategories],
+      sections: [productSections, setProductSections]
+    };
+
+    const [list, setList] = states[listType];
     if (direction === 'up' && index === 0) return;
-    if (direction === 'down' && index === banners.length - 1) return;
+    if (direction === 'down' && index === list.length - 1) return;
 
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    setBanners(prev => {
+    setList(prev => {
       const copy = [...prev];
       const temp = copy[index];
       copy[index] = copy[targetIndex];
@@ -157,65 +248,82 @@ const PagesSettingsPage = () => {
     });
   };
 
-  const handleDelete = (index) => {
-    if (confirm('Are you sure you want to remove this banner?')) {
-      setBanners(prev => prev.filter((_, i) => i !== index));
+  const handleDelete = (listType, index) => {
+    const states = {
+      banners: setBanners,
+      best: setBestCategories,
+      popular: setPopularCategories,
+      sections: setProductSections
+    };
+    if (confirm('Are you sure you want to remove this item?')) {
+      states[listType](prev => prev.filter((_, i) => i !== index));
     }
-  };
-
-  const handleAddNewBanner = () => {
-    if (!newBanner.imageUrl) {
-      alert('Please upload an image first');
-      return;
-    }
-
-    setBanners(prev => [
-      ...prev,
-      {
-        ...newBanner,
-        _key: Math.random().toString(36).substring(2, 9)
-      }
-    ]);
-
-    // Reset new banner form
-    setNewBanner({
-      imageAssetRef: '',
-      imageUrl: '',
-      href: '/collection/new-arrivals',
-      tag: '',
-      title: '',
-      description: '',
-      alt: ''
-    });
   };
 
   const handleSave = async () => {
     setIsSaving(true);
     setSaveStatus('saving');
 
-    // Convert back to schema structure
-    const sanityHeroBanners = banners.map(b => ({
-      _type: 'heroBanner',
-      _key: b._key,
-      image: {
-        _type: 'image',
-        asset: {
-          _type: 'reference',
-          _ref: b.imageAssetRef
-        },
-        alt: b.alt || ''
-      },
-      href: b.href,
-      tag: b.tag || '',
-      title: b.title || '',
-      description: b.description || ''
-    }));
+    const updateBody = {
+      heroBanners: banners.map(b => ({
+        _type: 'heroBanner',
+        _key: b._key,
+        image: b.imageAssetRef ? {
+          _type: 'image',
+          asset: { _type: 'reference', _ref: b.imageAssetRef },
+          alt: b.alt || ''
+        } : undefined,
+        href: b.href,
+        tag: b.tag || '',
+        title: b.title || '',
+        description: b.description || ''
+      })).filter(b => b.image !== undefined || b.href),
+
+      homepageBestCategories: bestCategories.map(b => ({
+        _type: 'bestCategory',
+        _key: b._key,
+        title: b.title || '',
+        image: b.imageAssetRef ? {
+          _type: 'image',
+          asset: { _type: 'reference', _ref: b.imageAssetRef },
+          alt: b.alt || ''
+        } : undefined,
+        href: b.href
+      })),
+
+      homepagePopularCategories: popularCategories.map(b => ({
+        _type: 'popularCategory',
+        _key: b._key,
+        name: b.name || '',
+        image: b.imageAssetRef ? {
+          _type: 'image',
+          asset: { _type: 'reference', _ref: b.imageAssetRef },
+          alt: b.alt || ''
+        } : undefined,
+        link: b.link
+      })),
+
+      homepageProductsSections: productSections.map(s => ({
+        _type: 'homepageProductsSection',
+        _key: s._key,
+        title: s.title || '',
+        collectionSlug: s.collectionSlug || '',
+        maxProducts: Number(s.maxProducts || 8),
+        showMoreButton: s.showMoreButton ?? true,
+        gridColumns: {
+          _type: 'object',
+          desktop: Number(s.gridColumns?.desktop || 4),
+          tablet: Number(s.gridColumns?.tablet || 3),
+          mobile: Number(s.gridColumns?.mobile || 2)
+        }
+      }))
+    };
 
     try {
       const res = await fetch('/api/settings/general', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ heroBanners: sanityHeroBanners }),
+        body: JSON.stringify(updateBody),
         credentials: 'include'
       });
       const result = await res.json();
@@ -235,15 +343,6 @@ const PagesSettingsPage = () => {
       setIsSaving(false);
     }
   };
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <Loader2 className="w-8 h-8 text-primary animate-spin" />
-        <p className="text-on-surface-variant font-body-md">Loading Page Settings...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
@@ -293,7 +392,6 @@ const PagesSettingsPage = () => {
       {/* Pages List View */}
       {!selectedPage && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Home Page Card */}
           <div 
             onClick={() => setSelectedPage('home')}
             className="group cursor-pointer bg-white border border-[#E1E3E5] rounded-xl p-5 hover:border-primary hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-all duration-300 flex flex-col justify-between min-h-[160px]"
@@ -309,15 +407,14 @@ const PagesSettingsPage = () => {
                 Home Page
               </h3>
               <p className="text-on-surface-variant text-sm mt-1">
-                Manage hero slideshow banners, promo items, and basic section displays.
+                Manage hero slideshow banners, category cards, and showcase products section layouts.
               </p>
             </div>
             <div className="text-xs text-primary font-semibold mt-4">
-              Click to edit details
+              Click to edit layout
             </div>
           </div>
 
-          {/* About Page Card (Disabled) */}
           <div className="bg-surface-container-low border border-[#E1E3E5]/60 rounded-xl p-5 opacity-75 relative min-h-[160px] flex flex-col justify-between select-none">
             <div>
               <div className="flex items-center justify-between">
@@ -334,7 +431,6 @@ const PagesSettingsPage = () => {
             </div>
           </div>
 
-          {/* Contact Page Card (Disabled) */}
           <div className="bg-surface-container-low border border-[#E1E3E5]/60 rounded-xl p-5 opacity-75 relative min-h-[160px] flex flex-col justify-between select-none">
             <div>
               <div className="flex items-center justify-between">
@@ -346,7 +442,7 @@ const PagesSettingsPage = () => {
                 Contact Page
               </h3>
               <p className="text-on-surface-variant/60 text-sm mt-1">
-                Setup map integrations, physical branch addresses, custom fields, and email forms.
+                Setup map integrations, physical branch addresses, and email contact forms.
               </p>
             </div>
           </div>
@@ -356,335 +452,469 @@ const PagesSettingsPage = () => {
       {/* Home Page Editor View */}
       {selectedPage === 'home' && (
         <div className="space-y-6">
-          <div className="bg-white border border-[#E1E3E5] rounded-xl p-5 md:p-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-[#E1E3E5] pb-4">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-primary" />
-                <h2 className="text-lg font-bold text-on-surface">Hero Carousel Slideshow Banners</h2>
-              </div>
-              <span className="text-xs text-on-surface-variant font-medium">
-                {banners.length} {banners.length === 1 ? 'banner' : 'banners'} configured
-              </span>
-            </div>
+          {/* Sub Navigation Tabs */}
+          <div className="flex border-b border-[#E1E3E5] overflow-x-auto no-scrollbar gap-4">
+            <button
+              onClick={() => setActiveTab('hero')}
+              className={`pb-3 font-semibold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'hero' ? 'border-primary text-primary font-bold' : 'border-transparent text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Hero Banners
+            </button>
+            <button
+              onClick={() => setActiveTab('best')}
+              className={`pb-3 font-semibold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'best' ? 'border-primary text-primary font-bold' : 'border-transparent text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Best Collections
+            </button>
+            <button
+              onClick={() => setActiveTab('popular')}
+              className={`pb-3 font-semibold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'popular' ? 'border-primary text-primary font-bold' : 'border-transparent text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Popular Categories
+            </button>
+            <button
+              onClick={() => setActiveTab('sections')}
+              className={`pb-3 font-semibold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'sections' ? 'border-primary text-primary font-bold' : 'border-transparent text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Showcase Sections
+            </button>
+          </div>
 
-            {/* Banners List */}
-            {banners.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 bg-surface-container-lowest border-2 border-dashed border-[#E1E3E5] rounded-xl">
-                <ImageIcon className="w-12 h-12 text-on-surface-variant/40 mb-3" />
-                <p className="font-semibold text-on-surface">No hero banners added yet</p>
-                <p className="text-xs text-on-surface-variant mt-1">Upload banner slides to show on your storefront homepage.</p>
+          {/* TAB 1: Hero Banners Carousel */}
+          {activeTab === 'hero' && (
+            <div className="bg-white border border-[#E1E3E5] rounded-xl p-5 md:p-6 space-y-6">
+              <div className="flex items-center justify-between border-b border-[#E1E3E5] pb-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                  <h2 className="text-lg font-bold text-on-surface">Hero Carousel Slideshow</h2>
+                </div>
               </div>
-            ) : (
+
               <div className="space-y-6">
                 {banners.map((banner, index) => (
-                  <div 
-                    key={banner._key || index}
-                    className="flex flex-col lg:flex-row gap-5 p-4 bg-surface-container-lowest border border-[#E1E3E5] rounded-xl hover:shadow-[0px_2px_8px_rgba(0,0,0,0.02)] transition-shadow relative group"
-                  >
-                    {/* Position and reordering controls */}
+                  <div key={banner._key || index} className="flex flex-col lg:flex-row gap-5 p-4 bg-surface-container-lowest border border-[#E1E3E5] rounded-xl hover:shadow-[0px_2px_8px_rgba(0,0,0,0.02)] transition-shadow relative group">
                     <div className="flex lg:flex-col justify-between lg:justify-center items-center gap-2 lg:border-r border-[#E1E3E5] lg:pr-4">
-                      <button
-                        onClick={() => handleMove(index, 'up')}
-                        disabled={index === 0}
-                        className="p-1.5 rounded-lg border border-[#E1E3E5] hover:bg-surface-container-high disabled:opacity-30 disabled:hover:bg-transparent"
-                        title="Move Up"
-                      >
-                        <ArrowUp className="w-4 h-4" />
-                      </button>
-                      <span className="text-sm font-bold text-primary bg-primary-container/10 w-7 h-7 flex items-center justify-center rounded-full">
-                        {index + 1}
-                      </span>
-                      <button
-                        onClick={() => handleMove(index, 'down')}
-                        disabled={index === banners.length - 1}
-                        className="p-1.5 rounded-lg border border-[#E1E3E5] hover:bg-surface-container-high disabled:opacity-30 disabled:hover:bg-transparent"
-                        title="Move Down"
-                      >
-                        <ArrowDown className="w-4 h-4" />
-                      </button>
+                      <button onClick={() => handleMove('banners', index, 'up')} disabled={index === 0} className="p-1.5 rounded-lg border border-[#E1E3E5] hover:bg-surface-container-high disabled:opacity-30"><ArrowUp className="w-4 h-4" /></button>
+                      <span className="text-sm font-bold text-primary bg-primary-container/10 w-7 h-7 flex items-center justify-center rounded-full">{index + 1}</span>
+                      <button onClick={() => handleMove('banners', index, 'down')} disabled={index === banners.length - 1} className="p-1.5 rounded-lg border border-[#E1E3E5] hover:bg-surface-container-high disabled:opacity-30"><ArrowDown className="w-4 h-4" /></button>
                     </div>
 
-                    {/* Image Preview & Upload block */}
-                    <div className="relative w-full lg:w-72 aspect-[2/1] rounded-lg overflow-hidden bg-surface-container-low border border-[#E1E3E5] flex-shrink-0 flex items-center justify-center group-hover:border-primary/50 transition-colors">
+                    <div className="relative w-full lg:w-72 aspect-[2/1] rounded-lg overflow-hidden bg-surface-container-low border border-[#E1E3E5] flex-shrink-0 flex items-center justify-center group-hover:border-primary/50">
                       {banner.imageUrl ? (
                         <>
-                          <Image
-                            src={banner.imageUrl}
-                            alt={banner.alt || `Banner ${index + 1}`}
-                            fill
-                            style={{ objectFit: 'cover' }}
-                            unoptimized
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                            <button
-                              onClick={() => fileInputRefs.current[index]?.click()}
-                              className="px-3 py-1.5 text-xs bg-white text-black font-semibold rounded-lg shadow hover:bg-white/90 transition-colors"
-                            >
+                          <Image src={banner.imageUrl} alt={banner.alt || `Banner ${index + 1}`} fill style={{ objectFit: 'cover' }} unoptimized />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center">
+                            <label className="px-3 py-1.5 text-xs bg-white text-black font-semibold rounded-lg shadow hover:bg-white/90 cursor-pointer">
                               Replace Image
-                            </button>
+                              <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'banner', index)} className="hidden" />
+                            </label>
                           </div>
                         </>
                       ) : (
                         <div className="flex flex-col items-center gap-1.5 p-3 text-center">
                           <ImageIcon className="w-8 h-8 text-on-surface-variant/40" />
-                          <button
-                            onClick={() => fileInputRefs.current[index]?.click()}
-                            className="text-xs text-primary font-bold hover:underline"
-                          >
+                          <label className="text-xs text-primary font-bold hover:underline cursor-pointer">
                             Upload Image
-                          </button>
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'banner', index)} className="hidden" />
+                          </label>
                         </div>
                       )}
-
-                      {uploadingIndex === index && (
+                      {uploadingIndex === `banner-${index}` && (
                         <div className="absolute inset-0 bg-black/60 flex items-center justify-center gap-2 text-white">
                           <Loader2 className="w-5 h-5 animate-spin" />
                           <span className="text-xs font-semibold">Uploading...</span>
                         </div>
                       )}
-
-                      <input
-                        type="file"
-                        accept="image/*"
-                        ref={el => fileInputRefs.current[index] = el}
-                        onChange={(e) => handleUploadImage(e, index)}
-                        className="hidden"
-                      />
                     </div>
 
-                    {/* Banner Info Forms */}
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Left form section */}
                       <div className="space-y-3">
                         <div>
-                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1.5">
-                            <Link2 className="w-3.5 h-3.5 text-on-surface-variant" />
-                            Target Redirect Link
-                          </label>
-                          <input
-                            type="text"
-                            value={banner.href}
-                            onChange={(e) => handleBannerChange(index, 'href', e.target.value)}
-                            placeholder="/collection/new-arrivals"
-                            className="w-full bg-white border border-[#E1E3E5] px-3 py-2 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors font-mono"
-                          />
+                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">Target Link</label>
+                          <input type="text" value={banner.href} onChange={(e) => handleItemChange('banners', index, 'href', e.target.value)} placeholder="/collection/new-arrivals" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary" />
                         </div>
                         <div>
-                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1.5">
-                            <Tag className="w-3.5 h-3.5 text-on-surface-variant" />
-                            Tag Text (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            value={banner.tag}
-                            onChange={(e) => handleBannerChange(index, 'tag', e.target.value)}
-                            placeholder="NEW COLLECTION"
-                            className="w-full bg-white border border-[#E1E3E5] px-3 py-2 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1.5">
-                            <ImageIcon className="w-3.5 h-3.5 text-on-surface-variant" />
-                            Alt Text (for accessibility)
-                          </label>
-                          <input
-                            type="text"
-                            value={banner.alt}
-                            onChange={(e) => handleBannerChange(index, 'alt', e.target.value)}
-                            placeholder="Handcrafted wooden dresser banner"
-                            className="w-full bg-white border border-[#E1E3E5] px-3 py-2 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors"
-                          />
+                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">Tag Text</label>
+                          <input type="text" value={banner.tag} onChange={(e) => handleItemChange('banners', index, 'tag', e.target.value)} placeholder="SUMMER SALE" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary" />
                         </div>
                       </div>
-
-                      {/* Right form section */}
                       <div className="space-y-3">
                         <div>
-                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1.5">
-                            <Type className="w-3.5 h-3.5 text-on-surface-variant" />
-                            Heading Title (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            value={banner.title}
-                            onChange={(e) => handleBannerChange(index, 'title', e.target.value)}
-                            placeholder="Artisanal Living Spaces"
-                            className="w-full bg-white border border-[#E1E3E5] px-3 py-2 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors"
-                          />
+                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">Heading Title</label>
+                          <input type="text" value={banner.title} onChange={(e) => handleItemChange('banners', index, 'title', e.target.value)} placeholder="New Season Unstitched" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary" />
                         </div>
                         <div>
-                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1.5">
-                            <FileText className="w-3.5 h-3.5 text-on-surface-variant" />
-                            Description Subtitle (Optional)
-                          </label>
-                          <textarea
-                            value={banner.description}
-                            onChange={(e) => handleBannerChange(index, 'description', e.target.value)}
-                            placeholder="Discover custom handcrafted wooden furniture made with premium natural timber."
-                            rows={3}
-                            className="w-full bg-white border border-[#E1E3E5] px-3 py-2 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors resize-none"
-                          />
+                          <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">Description Subtitle</label>
+                          <textarea value={banner.description} onChange={(e) => handleItemChange('banners', index, 'description', e.target.value)} placeholder="Explore luxury Eastern designs." rows={2} className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary resize-none" />
                         </div>
                       </div>
                     </div>
 
-                    {/* Delete action overlay button */}
-                    <button
-                      onClick={() => handleDelete(index)}
-                      className="absolute top-3 right-3 p-1.5 rounded-lg border border-transparent text-on-surface-variant hover:text-error hover:border-error-container hover:bg-error-container/10 transition-all opacity-0 group-hover:opacity-100"
-                      title="Delete Slide"
-                    >
-                      <Trash2 className="w-4.5 h-4.5" />
-                    </button>
+                    <button onClick={() => handleDelete('banners', index)} className="absolute top-3 right-3 p-1.5 rounded-lg border border-transparent text-on-surface-variant hover:text-error hover:bg-error-container/10 opacity-0 group-hover:opacity-100"><Trash2 className="w-4.5 h-4.5" /></button>
                   </div>
                 ))}
               </div>
-            )}
 
-            {/* Add New Slide Form Block */}
-            <div className="bg-surface-container-lowest border border-[#E1E3E5] rounded-xl p-5 space-y-4">
-              <h3 className="font-bold text-on-surface flex items-center gap-2 text-sm uppercase tracking-wide text-on-surface-variant/95">
-                <Plus className="w-4 h-4 text-primary" />
-                Add New Banner Slide
-              </h3>
-              
-              <div className="flex flex-col lg:flex-row gap-5">
-                {/* Upload Thumbnail Box */}
-                <div className="relative w-full lg:w-72 aspect-[2/1] rounded-lg overflow-hidden bg-surface-container-low border border-dashed border-[#E1E3E5] flex-shrink-0 flex flex-col items-center justify-center p-3 text-center">
-                  {newBanner.imageUrl ? (
-                    <>
-                      <Image
-                        src={newBanner.imageUrl}
-                        alt="New Banner Preview"
-                        fill
-                        style={{ objectFit: 'cover' }}
-                        unoptimized
-                      />
-                      <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
-                        <button
-                          onClick={() => newFileInputRef.current?.click()}
-                          className="px-3 py-1.5 text-xs bg-white text-black font-semibold rounded-lg shadow hover:bg-white/95"
-                        >
-                          Change Image
-                        </button>
+              {/* Add New Banner Slide */}
+              <div className="bg-surface-container-lowest border border-[#E1E3E5] rounded-xl p-5 space-y-4">
+                <h3 className="font-bold text-on-surface flex items-center gap-2 text-sm uppercase tracking-wide text-on-surface-variant/90"><Plus className="w-4 h-4 text-primary" />Add New Banner Slide</h3>
+                <div className="flex flex-col lg:flex-row gap-5">
+                  <div className="relative w-full lg:w-72 aspect-[2/1] rounded-lg overflow-hidden bg-surface-container-low border border-dashed border-[#E1E3E5] flex-shrink-0 flex items-center justify-center p-3 text-center">
+                    {newBanner.imageUrl ? (
+                      <>
+                        <Image src={newBanner.imageUrl} alt="New Banner Preview" fill style={{ objectFit: 'cover' }} unoptimized />
+                        <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
+                          <label className="px-3 py-1.5 text-xs bg-white text-black font-semibold rounded-lg shadow hover:bg-white/95 cursor-pointer">
+                            Change Image
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-banner', 'new')} className="hidden" />
+                          </label>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center">
+                        <ImageIcon className="w-8 h-8 text-on-surface-variant/40 mb-1" />
+                        <label className="text-xs text-primary font-bold hover:underline cursor-pointer">
+                          Upload Slide Image
+                          <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-banner', 'new')} className="hidden" />
+                        </label>
                       </div>
-                    </>
-                  ) : (
-                    <>
-                      <ImageIcon className="w-8 h-8 text-on-surface-variant/40 mb-1" />
-                      <button
-                        onClick={() => newFileInputRef.current?.click()}
-                        className="text-xs text-primary font-bold hover:underline"
-                      >
-                        Upload Slide Image
-                      </button>
-                      <p className="text-[10px] text-on-surface-variant/75 mt-1">Recommended ratio: 2:1 (e.g. 1920x960px)</p>
-                    </>
-                  )}
-
-                  {uploadingIndex === 'new' && (
-                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center gap-2 text-white">
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span className="text-xs font-semibold">Uploading...</span>
-                    </div>
-                  )}
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    ref={newFileInputRef}
-                    onChange={(e) => handleUploadImage(e, 'new')}
-                    className="hidden"
-                  />
-                </div>
-
-                {/* Form parameters */}
-                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">
-                        <Link2 className="w-3.5 h-3.5 text-on-surface-variant" />
-                        Target Redirect Link
-                      </label>
-                      <input
-                        type="text"
-                        value={newBanner.href}
-                        onChange={(e) => setNewBanner(prev => ({ ...prev, href: e.target.value }))}
-                        placeholder="/collection/new-arrivals"
-                        className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors font-mono"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">
-                        <Tag className="w-3.5 h-3.5 text-on-surface-variant" />
-                        Tag Text (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        value={newBanner.tag}
-                        onChange={(e) => setNewBanner(prev => ({ ...prev, tag: e.target.value }))}
-                        placeholder="NEW COLLECTION"
-                        className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">
-                        <ImageIcon className="w-3.5 h-3.5 text-on-surface-variant" />
-                        Alt Text (for accessibility)
-                      </label>
-                      <input
-                        type="text"
-                        value={newBanner.alt}
-                        onChange={(e) => setNewBanner(prev => ({ ...prev, alt: e.target.value }))}
-                        placeholder="Banner image alt descriptive details"
-                        className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors"
-                      />
-                    </div>
+                    )}
+                    {uploadingIndex === 'new-banner-new' && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center gap-2 text-white">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span className="text-xs font-semibold">Uploading...</span>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">
-                        <Type className="w-3.5 h-3.5 text-on-surface-variant" />
-                        Heading Title (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        value={newBanner.title}
-                        onChange={(e) => setNewBanner(prev => ({ ...prev, title: e.target.value }))}
-                        placeholder="Minimalist & Handcrafted Design"
-                        className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors"
-                      />
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-bold text-on-surface mb-1">Target Link</label>
+                        <input type="text" value={newBanner.href} onChange={(e) => setNewBanner(prev => ({ ...prev, href: e.target.value }))} placeholder="/collection/new-arrivals" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary" />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-on-surface mb-1">Tag Text</label>
+                        <input type="text" value={newBanner.tag} onChange={(e) => setNewBanner(prev => ({ ...prev, tag: e.target.value }))} placeholder="NEW COLLECTION" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary" />
+                      </div>
                     </div>
-                    <div>
-                      <label className="text-xs font-bold text-on-surface flex items-center gap-1.5 mb-1">
-                        <FileText className="w-3.5 h-3.5 text-on-surface-variant" />
-                        Description Subtitle (Optional)
-                      </label>
-                      <textarea
-                        value={newBanner.description}
-                        onChange={(e) => setNewBanner(prev => ({ ...prev, description: e.target.value }))}
-                        placeholder="Handmade luxury dresses."
-                        rows={2}
-                        className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary transition-colors resize-none"
-                      />
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-bold text-on-surface mb-1">Heading Title</label>
+                        <input type="text" value={newBanner.title} onChange={(e) => setNewBanner(prev => ({ ...prev, title: e.target.value }))} placeholder="Minimalist Eastern Wear" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary" />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-on-surface mb-1">Description Subtitle</label>
+                        <textarea value={newBanner.description} onChange={(e) => setNewBanner(prev => ({ ...prev, description: e.target.value }))} placeholder="Premium embroidered fabrics." rows={2} className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg focus:outline-none focus:border-primary resize-none" />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div className="flex justify-end pt-2 border-t border-[#E1E3E5]/60">
-                <Button
-                  onClick={handleAddNewBanner}
-                  variant="filled"
-                  className="flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Slide to Slideshow
-                </Button>
+                <div className="flex justify-end pt-2 border-t border-[#E1E3E5]/60">
+                  <Button onClick={() => {
+                    if (!newBanner.imageUrl) { alert('Please upload an image first'); return; }
+                    setBanners(prev => [...prev, { ...newBanner, _key: Math.random().toString(36).substring(2, 9) }]);
+                    setNewBanner({ imageAssetRef: '', imageUrl: '', href: '/collection/new-arrivals', tag: '', title: '', description: '', alt: '' });
+                  }} variant="filled" className="flex items-center gap-2"><Plus className="w-4 h-4" />Add to Slideshow</Button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* TAB 2: Best Collections */}
+          {activeTab === 'best' && (
+            <div className="bg-white border border-[#E1E3E5] rounded-xl p-5 md:p-6 space-y-6">
+              <div className="flex items-center justify-between border-b border-[#E1E3E5] pb-4">
+                <div className="flex items-center gap-2">
+                  <Heart className="w-5 h-5 text-primary" />
+                  <h2 className="text-lg font-bold text-on-surface">Best Collections (Editorial Grid)</h2>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {bestCategories.map((item, index) => (
+                  <div key={item._key || index} className="flex gap-4 p-4 bg-surface-container-lowest border border-[#E1E3E5] rounded-xl hover:shadow-[0px_2px_8px_rgba(0,0,0,0.02)] transition-shadow relative group">
+                    <div className="relative w-24 h-32 rounded-lg overflow-hidden bg-surface-container-low border border-[#E1E3E5] flex-shrink-0 flex items-center justify-center">
+                      {item.imageUrl ? (
+                        <>
+                          <Image src={item.imageUrl} alt={item.title || `Category ${index + 1}`} fill style={{ objectFit: 'cover' }} unoptimized />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center">
+                            <label className="text-[10px] bg-white text-black px-1.5 py-1 font-semibold rounded cursor-pointer">
+                              Edit
+                              <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'best', index)} className="hidden" />
+                            </label>
+                          </div>
+                        </>
+                      ) : (
+                        <label className="text-xs text-primary font-bold hover:underline cursor-pointer">
+                          Upload
+                          <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'best', index)} className="hidden" />
+                        </label>
+                      )}
+                      {uploadingIndex === `best-${index}` && (
+                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white"><Loader2 className="w-4 h-4 animate-spin" /></div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 space-y-2">
+                      <div>
+                        <label className="text-xs font-bold text-on-surface mb-1">Title</label>
+                        <input type="text" value={item.title} onChange={(e) => handleItemChange('best', index, 'title', e.target.value)} className="w-full bg-white border border-[#E1E3E5] px-2 py-1 text-sm rounded-lg" />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-on-surface mb-1">Link</label>
+                        <input type="text" value={item.href} onChange={(e) => handleItemChange('best', index, 'href', e.target.value)} className="w-full bg-white border border-[#E1E3E5] px-2 py-1 text-sm rounded-lg font-mono text-xs" />
+                      </div>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button onClick={() => handleMove('best', index, 'up')} disabled={index === 0} className="p-1 rounded border border-[#E1E3E5] disabled:opacity-30"><ArrowUp className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleMove('best', index, 'down')} disabled={index === bestCategories.length - 1} className="p-1 rounded border border-[#E1E3E5] disabled:opacity-30"><ArrowDown className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleDelete('best', index)} className="p-1 text-error hover:bg-error-container/10 rounded ml-auto"><Trash2 className="w-3.5 h-3.5" /></button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Add New Best Category Card */}
+              <div className="bg-surface-container-lowest border border-[#E1E3E5] rounded-xl p-5 space-y-4">
+                <h3 className="font-bold text-on-surface flex items-center gap-2 text-sm uppercase tracking-wide text-on-surface-variant/90"><Plus className="w-4 h-4 text-primary" />Add Best Collection Card</h3>
+                <div className="flex gap-4">
+                  <div className="relative w-24 h-32 rounded-lg overflow-hidden bg-surface-container-low border border-dashed border-[#E1E3E5] flex-shrink-0 flex items-center justify-center">
+                    {newBestCategory.imageUrl ? (
+                      <>
+                        <Image src={newBestCategory.imageUrl} alt="Preview" fill style={{ objectFit: 'cover' }} unoptimized />
+                        <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
+                          <label className="text-[10px] bg-white text-black px-1.5 py-1 font-semibold rounded cursor-pointer">
+                            Change
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-best', 'new')} className="hidden" />
+                          </label>
+                        </div>
+                      </>
+                    ) : (
+                      <label className="text-xs text-primary font-bold hover:underline cursor-pointer">
+                        Upload Image
+                        <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-best', 'new')} className="hidden" />
+                      </label>
+                    )}
+                    {uploadingIndex === 'new-best-new' && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white"><Loader2 className="w-4 h-4 animate-spin" /></div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-bold text-on-surface mb-1">Title</label>
+                      <input type="text" value={newBestCategory.title} onChange={(e) => setNewBestCategory(prev => ({ ...prev, title: e.target.value }))} placeholder="Silk Wear" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-on-surface mb-1">Redirect Link</label>
+                      <input type="text" value={newBestCategory.href} onChange={(e) => setNewBestCategory(prev => ({ ...prev, href: e.target.value }))} placeholder="/collection/silk" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg font-mono text-xs" />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex justify-end pt-2 border-t border-[#E1E3E5]/60">
+                  <Button onClick={() => {
+                    if (!newBestCategory.imageUrl) { alert('Please upload an image first'); return; }
+                    setBestCategories(prev => [...prev, { ...newBestCategory, _key: Math.random().toString(36).substring(2, 9) }]);
+                    setNewBestCategory({ imageAssetRef: '', imageUrl: '', title: '', href: '/collection/new-arrivals', alt: '' });
+                  }} variant="filled" className="flex items-center gap-2"><Plus className="w-4 h-4" />Add Collection Card</Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: Popular Categories */}
+          {activeTab === 'popular' && (
+            <div className="bg-white border border-[#E1E3E5] rounded-xl p-5 md:p-6 space-y-6">
+              <div className="flex items-center justify-between border-b border-[#E1E3E5] pb-4">
+                <div className="flex items-center gap-2">
+                  <Grid className="w-5 h-5 text-primary" />
+                  <h2 className="text-lg font-bold text-on-surface">Popular Categories Slider</h2>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {popularCategories.map((item, index) => (
+                  <div key={item._key || index} className="flex flex-col items-center p-4 bg-surface-container-lowest border border-[#E1E3E5] rounded-xl hover:shadow-[0px_2px_8px_rgba(0,0,0,0.02)] transition-all relative group">
+                    <div className="relative w-20 h-20 rounded-full overflow-hidden bg-surface-container-low border border-[#E1E3E5] flex-shrink-0 flex items-center justify-center">
+                      {item.imageUrl ? (
+                        <>
+                          <Image src={item.imageUrl} alt={item.name || `Category ${index + 1}`} fill style={{ objectFit: 'cover' }} unoptimized />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center">
+                            <label className="text-[9px] bg-white text-black px-1 py-0.5 font-semibold rounded cursor-pointer">
+                              Change
+                              <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'popular', index)} className="hidden" />
+                            </label>
+                          </div>
+                        </>
+                      ) : (
+                        <label className="text-xs text-primary font-bold hover:underline cursor-pointer">
+                          Upload
+                          <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'popular', index)} className="hidden" />
+                        </label>
+                      )}
+                      {uploadingIndex === `popular-${index}` && (
+                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white"><Loader2 className="w-4 h-4 animate-spin" /></div>
+                      )}
+                    </div>
+
+                    <div className="w-full mt-3 space-y-2">
+                      <input type="text" value={item.name} onChange={(e) => handleItemChange('popular', index, 'name', e.target.value)} placeholder="Category Name" className="w-full bg-white border border-[#E1E3E5] px-2 py-1 text-xs rounded text-center font-bold" />
+                      <input type="text" value={item.link} onChange={(e) => handleItemChange('popular', index, 'link', e.target.value)} placeholder="Link path" className="w-full bg-white border border-[#E1E3E5] px-2 py-0.5 text-[10px] rounded text-center font-mono" />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <button onClick={() => handleMove('popular', index, 'up')} disabled={index === 0} className="p-1 rounded border border-[#E1E3E5] disabled:opacity-30"><ArrowUp className="w-3 h-3" /></button>
+                      <button onClick={() => handleMove('popular', index, 'down')} disabled={index === popularCategories.length - 1} className="p-1 rounded border border-[#E1E3E5] disabled:opacity-30"><ArrowDown className="w-3 h-3" /></button>
+                      <button onClick={() => handleDelete('popular', index)} className="p-1 text-error hover:bg-error-container/10 rounded"><Trash2 className="w-3 h-3" /></button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Add New Popular Category Card */}
+              <div className="bg-surface-container-lowest border border-[#E1E3E5] rounded-xl p-5 space-y-4">
+                <h3 className="font-bold text-on-surface flex items-center gap-2 text-sm uppercase tracking-wide text-on-surface-variant/90"><Plus className="w-4 h-4 text-primary" />Add Popular Category Circle Card</h3>
+                <div className="flex items-center gap-4">
+                  <div className="relative w-20 h-20 rounded-full overflow-hidden bg-surface-container-low border border-dashed border-[#E1E3E5] flex-shrink-0 flex items-center justify-center">
+                    {newPopularCategory.imageUrl ? (
+                      <>
+                        <Image src={newPopularCategory.imageUrl} alt="Preview" fill style={{ objectFit: 'cover' }} unoptimized />
+                        <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
+                          <label className="text-[10px] bg-white text-black px-1 py-0.5 rounded cursor-pointer">
+                            Change
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-popular', 'new')} className="hidden" />
+                          </label>
+                        </div>
+                      </>
+                    ) : (
+                      <label className="text-xs text-primary font-bold hover:underline cursor-pointer">
+                        Upload
+                        <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-popular', 'new')} className="hidden" />
+                      </label>
+                    )}
+                    {uploadingIndex === 'new-popular-new' && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white"><Loader2 className="w-4 h-4 animate-spin" /></div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-bold text-on-surface mb-1">Name</label>
+                      <input type="text" value={newPopularCategory.name} onChange={(e) => setNewPopularCategory(prev => ({ ...prev, name: e.target.value }))} placeholder="Lawn" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-on-surface mb-1">Redirect Link</label>
+                      <input type="text" value={newPopularCategory.link} onChange={(e) => setNewPopularCategory(prev => ({ ...prev, link: e.target.value }))} placeholder="/collection/lawn" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-sm rounded-lg font-mono text-xs" />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex justify-end pt-2 border-t border-[#E1E3E5]/60">
+                  <Button onClick={() => {
+                    if (!newPopularCategory.imageUrl) { alert('Please upload an image first'); return; }
+                    setPopularCategories(prev => [...prev, { ...newPopularCategory, _key: Math.random().toString(36).substring(2, 9) }]);
+                    setNewPopularCategory({ imageAssetRef: '', imageUrl: '', name: '', link: '/collection/new-arrivals', alt: '' });
+                  }} variant="filled" className="flex items-center gap-2"><Plus className="w-4 h-4" />Add Popular Card</Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: Showcase Sections */}
+          {activeTab === 'sections' && (
+            <div className="bg-white border border-[#E1E3E5] rounded-xl p-5 md:p-6 space-y-6">
+              <div className="flex items-center justify-between border-b border-[#E1E3E5] pb-4">
+                <div className="flex items-center gap-2">
+                  <Sliders className="w-5 h-5 text-primary" />
+                  <h2 className="text-lg font-bold text-on-surface">Product Showcase Sections Layout</h2>
+                </div>
+                <span className="text-xs text-on-surface-variant font-medium">{productSections.length} sections active</span>
+              </div>
+
+              <div className="space-y-4">
+                {productSections.map((section, index) => (
+                  <div key={section._key || index} className="p-4 bg-surface-container-lowest border border-[#E1E3E5] rounded-xl hover:shadow-[0px_2px_8px_rgba(0,0,0,0.02)] transition-all relative group flex flex-col gap-4">
+                    {/* Position and basic setup */}
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[#E1E3E5]/60">
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold text-primary bg-primary-container/10 w-6 h-6 flex items-center justify-center rounded-full">{index + 1}</span>
+                        <input type="text" value={section.title} onChange={(e) => handleItemChange('sections', index, 'title', e.target.value)} placeholder="Section Title" className="bg-transparent font-bold border-b border-transparent hover:border-[#E1E3E5] focus:border-primary focus:outline-none px-1 text-sm text-on-surface" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => handleMove('sections', index, 'up')} disabled={index === 0} className="p-1 rounded border border-[#E1E3E5] disabled:opacity-30"><ArrowUp className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleMove('sections', index, 'down')} disabled={index === productSections.length - 1} className="p-1 rounded border border-[#E1E3E5] disabled:opacity-30"><ArrowDown className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleDelete('sections', index)} className="p-1 text-error hover:bg-error-container/10 rounded"><Trash2 className="w-3.5 h-3.5" /></button>
+                      </div>
+                    </div>
+
+                    {/* Section customization options */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div>
+                        <label className="text-xs font-bold text-on-surface mb-1 flex items-center gap-1">Collection Slug</label>
+                        <input type="text" value={section.collectionSlug} onChange={(e) => handleItemChange('sections', index, 'collectionSlug', e.target.value)} placeholder="new-arrivals" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-xs rounded-lg font-mono" />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-on-surface mb-1 flex items-center gap-1">Product Limit</label>
+                        <input type="number" value={section.maxProducts} onChange={(e) => handleItemChange('sections', index, 'maxProducts', Number(e.target.value))} placeholder="8" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-xs rounded-lg" />
+                      </div>
+                      <div className="flex items-center gap-2 pt-5">
+                        <input type="checkbox" id={`sm-${index}`} checked={section.showMoreButton} onChange={(e) => handleItemChange('sections', index, 'showMoreButton', e.target.checked)} className="rounded border-[#E1E3E5] text-primary focus:ring-primary h-4 w-4" />
+                        <label htmlFor={`sm-${index}`} className="text-xs font-bold text-on-surface cursor-pointer select-none">Show More Button</label>
+                      </div>
+
+                      {/* Grid columns */}
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Grid Columns (D/T/M)</label>
+                        <div className="grid grid-cols-3 gap-1">
+                          <input type="number" min="1" max="6" value={section.gridColumns?.desktop || 4} onChange={(e) => handleItemChange('sections', index, 'gridColumns.desktop', Number(e.target.value))} placeholder="Desktop" className="bg-white border border-[#E1E3E5] px-1.5 py-1 text-xs rounded text-center" title="Desktop Columns" />
+                          <input type="number" min="1" max="6" value={section.gridColumns?.tablet || 3} onChange={(e) => handleItemChange('sections', index, 'gridColumns.tablet', Number(e.target.value))} placeholder="Tablet" className="bg-white border border-[#E1E3E5] px-1.5 py-1 text-xs rounded text-center" title="Tablet Columns" />
+                          <input type="number" min="1" max="6" value={section.gridColumns?.mobile || 2} onChange={(e) => handleItemChange('sections', index, 'gridColumns.mobile', Number(e.target.value))} placeholder="Mobile" className="bg-white border border-[#E1E3E5] px-1.5 py-1 text-xs rounded text-center" title="Mobile Columns" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Add New Section */}
+              <div className="bg-surface-container-lowest border border-[#E1E3E5] rounded-xl p-5 space-y-4">
+                <h3 className="font-bold text-on-surface flex items-center gap-2 text-sm uppercase tracking-wide text-on-surface-variant/90"><Plus className="w-4 h-4 text-primary" />Create Showcase Section</h3>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                  <div>
+                    <label className="text-xs font-bold text-on-surface mb-1">Section Title</label>
+                    <input type="text" value={newProductSection.title} onChange={(e) => setNewProductSection(prev => ({ ...prev, title: e.target.value }))} placeholder="Lawn Collection" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-xs rounded-lg" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-on-surface mb-1">Collection Slug</label>
+                    <input type="text" value={newProductSection.collectionSlug} onChange={(e) => setNewProductSection(prev => ({ ...prev, collectionSlug: e.target.value }))} placeholder="lawn" className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-xs rounded-lg font-mono" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-on-surface mb-1">Limit Products</label>
+                    <input type="number" value={newProductSection.maxProducts} onChange={(e) => setNewProductSection(prev => ({ ...prev, maxProducts: Number(e.target.value) }))} className="w-full bg-white border border-[#E1E3E5] px-3 py-1.5 text-xs rounded-lg" />
+                  </div>
+                  <div className="flex items-center gap-2 pb-3">
+                    <input type="checkbox" id="nsm" checked={newProductSection.showMoreButton} onChange={(e) => setNewProductSection(prev => ({ ...prev, showMoreButton: e.target.checked }))} className="rounded border-[#E1E3E5] text-primary focus:ring-primary h-4 w-4" />
+                    <label htmlFor="nsm" className="text-xs font-bold text-on-surface cursor-pointer select-none">Show More Button</label>
+                  </div>
+                </div>
+                <div className="flex justify-end pt-2 border-t border-[#E1E3E5]/60">
+                  <Button onClick={() => {
+                    if (!newProductSection.title || !newProductSection.collectionSlug) { alert('Title and Collection Slug are required'); return; }
+                    setProductSections(prev => [...prev, { ...newProductSection, _key: Math.random().toString(36).substring(2, 9) }]);
+                    setNewProductSection({ title: '', collectionSlug: 'new-arrivals', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } });
+                  }} variant="filled" className="flex items-center gap-2"><Plus className="w-4 h-4" />Add Section</Button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

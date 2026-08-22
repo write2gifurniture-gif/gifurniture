@@ -3,60 +3,67 @@ import { useRef, useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-
-// components/HandcraftedCategories.jsx
-const categories = [
-    {
-        name: 'New Arrivals',
-        image: '/newarrivals-collection.JPG',
-        link: "/newsarrivals"
-    },
-    {
-        name: 'Lawn',
-        image: '/lawn-collection.JPG',
-        link: "/lawn"
-    },
-    {
-        name: 'Chiffon',
-        link: '/chiffon',
-        image: '/chiffon-collection.JPG',
-    },
-    {
-        name: '2PC',
-        link: '/2pc',
-        image: '/2pc-collection.JPG',
-    },
-    {
-        name: '3PC',
-        link: '/3pc',
-        image: '/3pc-collection.JPG',
-    },
-    {
-        name: 'Bags',
-        link: '/hands-bag',
-        image: 'https://cdn.sanity.io/images/kb41e1az/production/b63a5bf3764dacd65840844a65bd309148a5fc1d-1204x1600.jpg',
-    },
-    {
-        name: 'Stiched',
-        image: '/stiched-collection.JPG',
-        link: '/stitched',
-    },
-    {
-        name: 'Silk',
-        image: '/2pc-collection.JPG',
-        link: '/silk',
-    },
-    {
-        name: 'Organza',
-        image: '/3pc-collection.JPG',
-        link: '/organza',
-    },
-];
+import { useSiteSettings } from '../store/siteSettingsContext';
 
 export default function HandcraftedCategories() {
     const carouselRef = useRef(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
+    const settings = useSiteSettings();
+
+    const dbPopular = settings?.homepagePopularCategories?.map((item, index) => ({
+        name: item.name || '',
+        image: item.imageUrl || '/lawn-collection.JPG',
+        link: item.link || '#'
+    })) || [];
+
+    const activeCategories = dbPopular.length > 0 ? dbPopular : [
+        {
+            name: 'New Arrivals',
+            image: '/newarrivals-collection.JPG',
+            link: "/newsarrivals"
+        },
+        {
+            name: 'Lawn',
+            image: '/lawn-collection.JPG',
+            link: "/lawn"
+        },
+        {
+            name: 'Chiffon',
+            link: '/chiffon',
+            image: '/chiffon-collection.JPG',
+        },
+        {
+            name: '2PC',
+            link: '/2pc',
+            image: '/2pc-collection.JPG',
+        },
+        {
+            name: '3PC',
+            link: '/3pc',
+            image: '/3pc-collection.JPG',
+        },
+        {
+            name: 'Bags',
+            link: '/hands-bag',
+            image: 'https://cdn.sanity.io/images/kb41e1az/production/b63a5bf3764dacd65840844a65bd309148a5fc1d-1204x1600.jpg',
+        },
+        {
+            name: 'Stiched',
+            image: '/stiched-collection.JPG',
+            link: '/stitched',
+        },
+        {
+            name: 'Silk',
+            image: '/2pc-collection.JPG',
+            link: '/silk',
+        },
+        {
+            name: 'Organza',
+            image: '/3pc-collection.JPG',
+            link: '/organza',
+        },
+    ];
 
     const updateArrows = useCallback(() => {
         const el = carouselRef.current;
@@ -69,7 +76,6 @@ export default function HandcraftedCategories() {
         updateArrows();
         const el = carouselRef.current;
         if (!el) return;
-        // Recompute when layout/resize changes.
         const ro = new ResizeObserver(updateArrows);
         ro.observe(el);
         window.addEventListener('resize', updateArrows);
@@ -96,7 +102,6 @@ export default function HandcraftedCategories() {
                     </p>
                 </div>
 
-                {/* Arrows – desktop only, shown when content overflows */}
                 <div className="hidden md:flex items-center gap-2">
                     <button
                         type="button"
@@ -129,16 +134,15 @@ export default function HandcraftedCategories() {
 
             <div ref={carouselRef} onScroll={updateArrows} className="overflow-x-auto no-scrollbar">
                 <div className="relative group">
-                    {/* 2-row grid with horizontal scroll */}
-                    {/* don't need full width */}
                     <div
                         id="category-carousel"
                         className="grid md:grid-rows-1 grid-rows-2 grid-flow-col inline-grid gap-4 w-auto overflow-x-auto no-scrollbar pb-4 scroll-smooth carousel-container"
-                    >                        {categories.map((cat) => (
+                    >
+                        {activeCategories.map((cat) => (
                             <Link
                                 key={cat.name}
                                 className="category-item w-36 group/cat text-center overflow-hidden rounded-full select-none"
-                                href={`/collection/${cat.link.toLowerCase().replace(/^\//, '').replace(/\s+/g, '-')}`}
+                                href={cat.link.startsWith('/') || cat.link.startsWith('http') ? cat.link : `/collection/${cat.link.toLowerCase().replace(/\s+/g, '-')}`}
                             >
                                 <div className="relative aspect-square rounded-[50%] overflow-hidden border border-secondary/20 transition-all duration-500 group-hover/cat:border-secondary shadow-sm">
                                     <Image
@@ -156,8 +160,6 @@ export default function HandcraftedCategories() {
                             </Link>
                         ))}
                     </div>
-
-
                 </div>
             </div>
         </section>
