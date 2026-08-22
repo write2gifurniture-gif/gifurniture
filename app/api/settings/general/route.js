@@ -32,6 +32,8 @@ const EDITABLE_FIELDS = [
   'homepageBestCategories',
   'homepagePopularCategories',
   'homepageProductsSections',
+  'aboutPageSettings',
+  'contactPageSettings',
 ];
 
 // GROQ projection that returns a stable, cacheable shape for the storefront.
@@ -54,6 +56,27 @@ const SETTINGS_PROJECTION = `{
   },
   homepageProductsSections[]{
     ...
+  },
+  aboutPageSettings{
+    ...,
+    "heroImageUrl": heroImage.asset->url,
+    "heritageImage1Url": heritageImage1.asset->url,
+    "heritageImage2Url": heritageImage2.asset->url,
+    milestones[]{
+      ...
+    },
+    artisans[]{
+      ...,
+      "imageUrl": image.asset->url
+    }
+  },
+  contactPageSettings{
+    ...,
+    "heroImageUrl": heroImage.asset->url,
+    boutiques[]{
+      ...,
+      "imageUrl": image.asset->url
+    }
   },
   "createdAt": _createdAt,
   "updatedAt": _updatedAt
@@ -157,6 +180,8 @@ export async function PUT(request) {
     // Purge caches so the new logo/name show up on the storefront immediately.
     revalidateTag('site-settings');
     revalidatePath('/');
+    revalidatePath('/about');
+    revalidatePath('/contact');
 
     // Return the same projected shape as GET
     const refetched = await client.fetch(

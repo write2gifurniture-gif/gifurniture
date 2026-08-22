@@ -236,6 +236,116 @@ export const siteSettings = defineType({
         },
       ],
     }),
+    defineField({
+      name: 'aboutPageSettings',
+      title: 'About Page Settings',
+      type: 'object',
+      fields: [
+        defineField({ name: 'showHero', title: 'Show Hero Section', type: 'boolean', initialValue: true }),
+        defineField({ name: 'heroTitle', title: 'Hero Title', type: 'string' }),
+        defineField({ name: 'heroSubtitle', title: 'Hero Subtitle', type: 'string' }),
+        defineField({ name: 'heroImage', title: 'Hero Image', type: 'image', options: { hotspot: true } }),
+        
+        defineField({ name: 'showHeritage', title: 'Show Heritage Section', type: 'boolean', initialValue: true }),
+        defineField({ name: 'heritageTitle', title: 'Heritage Title', type: 'string' }),
+        defineField({ name: 'heritageText', title: 'Heritage Text', type: 'text' }),
+        defineField({ name: 'heritageImage1', title: 'Heritage Image 1', type: 'image', options: { hotspot: true } }),
+        defineField({ name: 'heritageImage2', title: 'Heritage Image 2', type: 'image', options: { hotspot: true } }),
+
+        defineField({ name: 'showJourney', title: 'Show Journey Section', type: 'boolean', initialValue: true }),
+        defineField({
+          name: 'milestones',
+          title: 'Milestones (Journey)',
+          type: 'array',
+          of: [
+            {
+              type: 'object',
+              name: 'milestone',
+              title: 'Milestone',
+              fields: [
+                defineField({ name: 'year', title: 'Year', type: 'string' }),
+                defineField({ name: 'title', title: 'Title', type: 'string' }),
+                defineField({ name: 'description', title: 'Description', type: 'text' }),
+              ]
+            }
+          ]
+        }),
+
+        defineField({ name: 'showArtisans', title: 'Show Artisans Section', type: 'boolean', initialValue: true }),
+        defineField({ name: 'artisansTitle', title: 'Artisans Section Title', type: 'string' }),
+        defineField({ name: 'artisansSubtitle', title: 'Artisans Section Subtitle', type: 'text' }),
+        defineField({
+          name: 'artisans',
+          title: 'Artisans / Team',
+          type: 'array',
+          of: [
+            {
+              type: 'object',
+              name: 'artisan',
+              title: 'Artisan',
+              fields: [
+                defineField({ name: 'name', title: 'Name', type: 'string' }),
+                defineField({ name: 'role', title: 'Role', type: 'string' }),
+                defineField({ name: 'image', title: 'Image', type: 'image', options: { hotspot: true } }),
+              ]
+            }
+          ]
+        }),
+
+        defineField({ name: 'showAtelier', title: 'Show Atelier Section', type: 'boolean', initialValue: true }),
+        defineField({ name: 'atelierTitle', title: 'Atelier Title', type: 'string' }),
+        defineField({ name: 'atelierCity', title: 'Atelier City/Location', type: 'string' }),
+        defineField({ name: 'atelierAddress', title: 'Atelier Address', type: 'text' }),
+        defineField({ name: 'atelierDescription', title: 'Atelier Description', type: 'text' }),
+      ]
+    }),
+    defineField({
+      name: 'contactPageSettings',
+      title: 'Contact Page Settings',
+      type: 'object',
+      fields: [
+        defineField({ name: 'showHero', title: 'Show Hero Section', type: 'boolean', initialValue: true }),
+        defineField({ name: 'heroTitle', title: 'Hero Title', type: 'string' }),
+        defineField({ name: 'heroSubtitle', title: 'Hero Subtitle', type: 'string' }),
+        defineField({ name: 'heroDescription', title: 'Hero Description', type: 'text' }),
+        defineField({ name: 'heroImage', title: 'Hero Image', type: 'image', options: { hotspot: true } }),
+
+        defineField({ name: 'showForm', title: 'Show Contact Form', type: 'boolean', initialValue: true }),
+        defineField({ name: 'formTitle', title: 'Form Title', type: 'string' }),
+
+        defineField({ name: 'showServices', title: 'Show Services Details', type: 'boolean', initialValue: true }),
+        defineField({ name: 'servicesTitle', title: 'Services Section Title', type: 'string' }),
+        defineField({ name: 'phone', title: 'Phone Number', type: 'string' }),
+        defineField({ name: 'email', title: 'Email Address', type: 'string' }),
+        defineField({ name: 'whatsapp', title: 'WhatsApp status text', type: 'string' }),
+
+        defineField({ name: 'showOutlets', title: 'Show Outlets Section', type: 'boolean', initialValue: true }),
+        defineField({ name: 'outletsTitle', title: 'Outlets Title', type: 'string' }),
+        defineField({
+          name: 'boutiques',
+          title: 'Boutiques / Outlets list',
+          type: 'array',
+          of: [
+            {
+              type: 'object',
+              name: 'boutique',
+              title: 'Boutique Outlet',
+              fields: [
+                defineField({ name: 'city', title: 'Boutique Name/City', type: 'string' }),
+                defineField({ name: 'address', title: 'Address', type: 'text' }),
+                defineField({ name: 'phone', title: 'Phone', type: 'string' }),
+                defineField({ name: 'hours', title: 'Hours', type: 'string' }),
+                defineField({ name: 'image', title: 'Image', type: 'image', options: { hotspot: true } }),
+              ]
+            }
+          ]
+        }),
+
+        defineField({ name: 'showConsultations', title: 'Show Consultations Section', type: 'boolean', initialValue: true }),
+        defineField({ name: 'consultationsTitle', title: 'Consultations Title', type: 'string' }),
+        defineField({ name: 'consultationsDescription', title: 'Consultations Description', type: 'text' }),
+      ]
+    }),
   ],
   preview: {
     prepare: () => ({ title: 'Site Settings' }),
