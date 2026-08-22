@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidateTag } from 'next/cache';
+import { revalidateTag, revalidatePath } from 'next/cache';
 import client from '@/lib/sanityClient';
 import { withTimestamps } from '@/lib/sanityHelpers';
 import { verifyAdminToken } from '@/lib/auth';
@@ -39,7 +39,7 @@ const SETTINGS_PROJECTION = `{
   "logoAlt": coalesce(logo.alt, ""),
   heroBanners[]{
     ...,
-    "imageUrl": select(image.asset._ref != null => image.asset->url)
+    "imageUrl": image.asset->url
   },
   "createdAt": _createdAt,
   "updatedAt": _updatedAt
@@ -142,6 +142,7 @@ export async function PUT(request) {
 
     // Purge caches so the new logo/name show up on the storefront immediately.
     revalidateTag('site-settings');
+    revalidatePath('/');
 
     // Return the same projected shape as GET
     const refetched = await client.fetch(
