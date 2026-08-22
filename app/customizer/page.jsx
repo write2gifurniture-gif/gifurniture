@@ -13,7 +13,6 @@ import {
   Save,
   ImageIcon,
   Loader2,
-  ChevronRight,
   Sparkles,
   Link2,
   Tag,
@@ -111,12 +110,7 @@ const PageCustomizer = () => {
   const [newBanner, setNewBanner] = useState({ imageAssetRef: '', imageUrl: '', href: '/collection/new-arrivals', tag: '', title: '', description: '', alt: '' });
   const [newBestCard, setNewBestCard] = useState({ imageAssetRef: '', imageUrl: '', title: '', href: '/collection/new-arrivals' });
   const [newPopularCard, setNewPopularCard] = useState({ imageAssetRef: '', imageUrl: '', name: '', link: '/collection/new-arrivals' });
-  const [newShowcase, setNewShowcase] = useState({ title: '', collectionSlug: 'new-arrivals', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 } });
   
-  const [newMilestone, setNewMilestone] = useState({ year: '', title: '', description: '' });
-  const [newArtisan, setNewArtisan] = useState({ imageAssetRef: '', imageUrl: '', name: '', role: '' });
-  const [newBoutique, setNewBoutique] = useState({ imageAssetRef: '', imageUrl: '', city: '', address: '', phone: '', hours: '' });
-
   // Load Settings
   useEffect(() => {
     const loadSettings = async () => {
@@ -264,8 +258,6 @@ const PageCustomizer = () => {
         if (type === 'new-banner') setNewBanner(p => ({ ...p, imageAssetRef: data.public_id, imageUrl: data.url }));
         if (type === 'new-best') setNewBestCard(p => ({ ...p, imageAssetRef: data.public_id, imageUrl: data.url }));
         if (type === 'new-popular') setNewPopularCard(p => ({ ...p, imageAssetRef: data.public_id, imageUrl: data.url }));
-        if (type === 'new-artisan') setNewArtisan(p => ({ ...p, imageAssetRef: data.public_id, imageUrl: data.url }));
-        if (type === 'new-boutique') setNewBoutique(p => ({ ...p, imageAssetRef: data.public_id, imageUrl: data.url }));
         
         if (type === 'banner') setHomeBanners(p => { const c = [...p]; c[index] = { ...c[index], imageAssetRef: data.public_id, imageUrl: data.url }; return c; });
         if (type === 'best') setHomeBest(p => { const c = [...p]; c[index] = { ...c[index], imageAssetRef: data.public_id, imageUrl: data.url }; return c; });
@@ -455,12 +447,73 @@ const PageCustomizer = () => {
     ]
   };
 
+  // Safe Variable Resolving for Previews
+  // About Page settings extraction
+  const showHeroAbout = aboutSettings.showHero ?? true;
+  const heroTitleAbout = aboutSettings.heroTitle || 'The Art of \nTimeless Heritage';
+  const heroSubtitleAbout = aboutSettings.heroSubtitle || 'Established 1994';
+  const heroImageAbout = aboutSettings.heroImageUrl || '/about.JPG';
+
+  const showHeritageAbout = aboutSettings.showHeritage ?? true;
+  const heritageTitleAbout = aboutSettings.heritageTitle || 'Our Heritage';
+  const heritageTextAbout = aboutSettings.heritageText || 'Our history is rooted in craftsmanship...';
+  const heritageImage1About = aboutSettings.heritageImage1Url || '/about.JPG';
+  const heritageImage2About = aboutSettings.heritageImage2Url || '/about.JPG';
+
+  const showJourneyAbout = aboutSettings.showJourney ?? true;
+  const milestonesAbout = aboutSettings.milestones?.length > 0 ? aboutSettings.milestones : DEFAULT_MILESTONES;
+
+  const showArtisansAbout = aboutSettings.showArtisans ?? true;
+  const artisansTitleAbout = aboutSettings.artisansTitle || 'The Custodians of Craftsmanship';
+  const artisansSubtitleAbout = aboutSettings.artisansSubtitle || 'Our commitment to excellence...';
+  const artisansAbout = aboutSettings.artisans?.length > 0 ? aboutSettings.artisans.map(a => ({
+    name: a.name || '',
+    role: a.role || '',
+    image: a.imageUrl || 'https://lh3.googleusercontent.com/aida-public/'
+  })) : DEFAULT_ARTISANS;
+
+  const showAtelierAbout = aboutSettings.showAtelier ?? true;
+  const atelierTitleAbout = aboutSettings.atelierTitle || 'Our Flagship Atelier';
+  const atelierCityAbout = aboutSettings.atelierCity || 'Lahore, Pakistan';
+  const atelierAddressAbout = aboutSettings.atelierAddress || 'House No. 596‑E\nAskari X\nLahore, 54000';
+  const atelierDescriptionAbout = aboutSettings.atelierDescription || 'The principal residence...';
+
+  // Contact Page settings extraction
+  const showHeroContact = contactSettings.showHero ?? true;
+  const heroTitleContact = contactSettings.heroTitle || 'Contact';
+  const heroSubtitleContact = contactSettings.heroSubtitle || 'Connect With Our Brand';
+  const heroDescriptionContact = contactSettings.heroDescription || 'Concierge team at your disposal.';
+  const heroImageContact = contactSettings.heroImageUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuAfIKML1OXLUbGAoT3U5zg0Z2JDj4quhg7kkAXcTd9n4F1X_zFhKgcMn1dZhW6didVodIIOHeCTpww7l3SYgaOiuaTiq2sfxjolVidc2IalqujahETGX6nFrP1-xssgtfmSS2DbBXdJ1kJR59hRyqu024QRoUMPXxv4zeSCNBX_VbeO6BHfQgafFSwcr-oRZO12ThyrkTx8pqvB3Ri66y_YzzrB6cM30ujmTOTz9jL144ppr7Cq8aau3WFZrtYcafjYfq8ZkLldA3bK';
+
+  const showFormContact = contactSettings.showForm ?? true;
+  const formTitleContact = contactSettings.formTitle || 'Contact Us';
+
+  const showServicesContact = contactSettings.showServices ?? true;
+  const servicesTitleContact = contactSettings.servicesTitle || 'Client Services';
+  const phoneValContact = contactSettings.phone || '+92 344 3413824';
+  const emailValContact = contactSettings.email || 'nazishapparels@gmail.com';
+  const whatsappValContact = contactSettings.whatsapp || 'Instant assistance';
+
+  const showOutletsContact = contactSettings.showOutlets ?? true;
+  const outletsTitleContact = contactSettings.outletsTitle || 'Our Outlets';
+  const boutiquesContact = contactSettings.boutiques?.length > 0 ? contactSettings.boutiques.map(b => ({
+    city: b.city || '',
+    address: b.address || '',
+    phone: b.phone || '',
+    hours: b.hours || '',
+    image: b.imageUrl || 'https://lh3.googleusercontent.com/aida-public/'
+  })) : DEFAULT_BOUTIQUES;
+
+  const showConsultationsContact = contactSettings.showConsultations ?? true;
+  const consultationsTitleContact = contactSettings.consultationsTitle || 'Private Consultations';
+  const consultationsDescriptionContact = contactSettings.consultationsDescription || 'Envisioning a bespoke ensemble...';
+
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-[#F6FAFE]">
-      {/* Top Customizer Header Bar */}
+    <div className="flex flex-col h-screen overflow-hidden bg-[#F6FAFE] text-on-surface font-sans">
+      {/* Top Header Bar */}
       <div className="h-14 border-b border-[#E1E3E5] bg-white px-4 flex items-center justify-between shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-3">
-          <Link href="/admin/settings" className="p-1.5 hover:bg-[#F1F3F5] rounded-lg text-on-surface-variant flex items-center gap-1 font-semibold text-xs transition-colors">
+          <Link href="/admin" className="p-1.5 hover:bg-[#F1F3F5] rounded-lg text-on-surface-variant flex items-center gap-1 font-semibold text-xs transition-colors">
             <ChevronLeft className="w-4 h-4" /> Exit
           </Link>
           <div className="h-4 w-px bg-[#E1E3E5]" />
@@ -470,7 +523,7 @@ const PageCustomizer = () => {
           <select 
             value={currentPage} 
             onChange={(e) => { setCurrentPage(e.target.value); setSelectedSection(null); }}
-            className="bg-[#F1F3F5] text-xs font-semibold px-2 py-1 rounded-md border border-[#E1E3E5] focus:outline-none focus:border-primary text-on-surface cursor-pointer ml-2"
+            className="bg-[#F1F3F5] text-xs font-semibold px-2.5 py-1 rounded-md border border-[#E1E3E5] focus:outline-none focus:border-primary text-on-surface cursor-pointer ml-2"
           >
             <option value="home">Homepage</option>
             <option value="about">About Us Page</option>
@@ -486,49 +539,476 @@ const PageCustomizer = () => {
 
           <Button onClick={handleSave} disabled={isSaving} className="text-xs py-1.5 px-4 font-bold flex items-center gap-1">
             {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-            {saveStatus === 'saved' ? 'Saved' : 'Save changes'}
+            {saveStatus === 'saved' ? 'Saved' : 'Save'}
           </Button>
         </div>
       </div>
 
-      {/* Main 3-Panel Workspace */}
+      {/* Workspace */}
       <div className="flex flex-1 overflow-hidden">
         
-        {/* PANEL 1 (LEFT): Page Section Tree List (Width: 260px) */}
-        <div className="w-64 border-r border-[#E1E3E5] bg-white flex flex-col shrink-0 select-none">
-          <div className="px-4 py-2 border-b border-[#E1E3E5] bg-[#FCFDFD] flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Page Sections</span>
-            <span className="text-[9px] font-bold text-primary capitalize">{currentPage}</span>
-          </div>
+        {/* SINGLE SWAPPING SIDEBAR (WIDTH: 320px) */}
+        <div className="w-80 border-r border-[#E1E3E5] bg-white flex flex-col shrink-0 select-none overflow-y-auto no-scrollbar">
+          
+          {/* STATE A: Show structural tree of sections if nothing is selected */}
+          {!selectedSection ? (
+            <>
+              <div className="px-4 py-3 border-b border-[#E1E3E5] bg-[#FCFDFD] flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Page Sections</span>
+                <span className="text-[9px] font-bold text-primary capitalize">{currentPage}</span>
+              </div>
 
-          <div className="flex-1 overflow-y-auto py-2 divide-y divide-[#E1E3E5]/40">
-            {sectionsList[currentPage].map((section) => {
-              const active = selectedSection === section.id;
-              return (
-                <div 
-                  key={section.id}
-                  onClick={() => setSelectedSection(section.id)}
-                  className={`px-4 py-3 flex items-center justify-between cursor-pointer transition-colors ${active ? 'bg-primary-container/10 border-l-4 border-primary text-primary font-semibold' : 'hover:bg-[#F9FAFB] text-on-surface-variant'}`}
-                >
-                  <span className="text-xs truncate">{section.title}</span>
-                  
-                  {section.setVisible && (
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); section.setVisible(!section.visible); }}
-                      className="p-1 hover:bg-[#F1F3F5] rounded text-on-surface-variant"
-                    >
-                      {section.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-error" />}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+              <div className="flex-grow divide-y divide-[#E1E3E5]/40 text-xs">
+                {sectionsList[currentPage].map((section) => (
+                  <div 
+                    key={section.id}
+                    onClick={() => setSelectedSection(section.id)}
+                    className="px-4 py-3.5 flex items-center justify-between cursor-pointer hover:bg-[#F9FAFB] text-on-surface-variant transition-colors"
+                  >
+                    <span className="font-medium text-xs text-on-surface">{section.title}</span>
+                    <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                      {section.setVisible && (
+                        <button 
+                          onClick={() => section.setVisible(!section.visible)}
+                          className="p-1 hover:bg-[#F1F3F5] rounded text-on-surface-variant"
+                        >
+                          {section.visible ? <Eye className="w-3.5 h-3.5 text-on-surface-variant" /> : <EyeOff className="w-3.5 h-3.5 text-error" />}
+                        </button>
+                      )}
+                      <ChevronRight className="w-3.5 h-3.5 text-[#C1C3C5]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            /* STATE B: Show properties editor with a BACK button */
+            <div className="p-4 space-y-4 text-xs flex-grow flex flex-col">
+              
+              <button 
+                onClick={() => setSelectedSection(null)} 
+                className="flex items-center gap-1 text-[11px] font-bold text-primary hover:underline transition-all mb-2 cursor-pointer self-start"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" /> Back to Sections
+              </button>
+
+              <div className="border-b border-[#E1E3E5] pb-2">
+                <h3 className="font-bold text-sm text-on-surface uppercase tracking-wide">
+                  {sectionsList[currentPage].find(s => s.id === selectedSection)?.title || 'Section Editor'}
+                </h3>
+              </div>
+
+              <div className="flex-1 space-y-4">
+                
+                {/* 1. Hero Banners Form */}
+                {selectedSection === 'hero' && (
+                  <div className="space-y-4">
+                    {homeBanners.map((banner, index) => (
+                      <div key={banner._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2 relative">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-black text-[11px]">Slide {index + 1}</span>
+                          <button onClick={() => setHomeBanners(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3.5 h-3.5" /></button>
+                        </div>
+                        <div className="flex gap-2 items-center">
+                          <div className="w-14 h-8 relative rounded overflow-hidden bg-surface-container border border-[#E1E3E5]">
+                            {banner.imageUrl && <Image src={banner.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
+                          </div>
+                          <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
+                            Upload Image
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'banner', index)} className="hidden" />
+                          </label>
+                        </div>
+                        <input type="text" value={banner.title} onChange={(e) => { const c = [...homeBanners]; c[index].title = e.target.value; setHomeBanners(c); }} placeholder="Heading title" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white" />
+                        <input type="text" value={banner.tag} onChange={(e) => { const c = [...homeBanners]; c[index].tag = e.target.value; setHomeBanners(c); }} placeholder="Tag label" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white" />
+                        <input type="text" value={banner.href} onChange={(e) => { const c = [...homeBanners]; c[index].href = e.target.value; setHomeBanners(c); }} placeholder="Redirect Link" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white font-mono" />
+                        <textarea value={banner.description} onChange={(e) => { const c = [...homeBanners]; c[index].description = e.target.value; setHomeBanners(c); }} placeholder="Description text" rows={2} className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white resize-none" />
+                      </div>
+                    ))}
+                    
+                    <label className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
+                      <Plus className="w-3.5 h-3.5" /> Upload & Add Banner
+                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-banner', 'new')} className="hidden" />
+                    </label>
+                    {newBanner.imageUrl && (
+                      <button onClick={() => {
+                        setHomeBanners(p => [...p, { ...newBanner, _key: Math.random().toString(36).substring(2, 9) }]);
+                        setNewBanner({ imageAssetRef: '', imageUrl: '', href: '/collection/new-arrivals', tag: '', title: '', description: '', alt: '' });
+                      }} className="w-full py-1 bg-primary text-white rounded text-[10px] font-bold">Add Uploaded Slide</button>
+                    )}
+                  </div>
+                )}
+
+                {/* 2. Best Collections Form */}
+                {selectedSection === 'best' && (
+                  <div className="space-y-4">
+                    {homeBest.map((item, index) => (
+                      <div key={item._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
+                        <div className="flex justify-between items-center">
+                          <input type="text" value={item.title} onChange={(e) => { const c = [...homeBest]; c[index].title = e.target.value; setHomeBest(c); }} className="font-bold border-b border-transparent focus:border-primary focus:outline-none text-[11px] bg-transparent" />
+                          <button onClick={() => setHomeBest(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3 h-3" /></button>
+                        </div>
+                        <div className="flex gap-2 items-center">
+                          <div className="w-10 h-12 relative rounded border border-[#E1E3E5] bg-surface-container">
+                            {item.imageUrl && <Image src={item.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
+                          </div>
+                          <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
+                            Change Image
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'best', index)} className="hidden" />
+                          </label>
+                        </div>
+                        <input type="text" value={item.href} onChange={(e) => { const c = [...homeBest]; c[index].href = e.target.value; setHomeBest(c); }} placeholder="Redirect Link" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white font-mono" />
+                      </div>
+                    ))}
+                    <label className="w-full flex items-center justify-center gap-1 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
+                      <Plus className="w-3.5 h-3.5" /> Upload Card Image
+                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-best', 'new')} className="hidden" />
+                    </label>
+                    {newBestCard.imageUrl && (
+                      <button onClick={() => {
+                        setHomeBest(p => [...p, { ...newBestCard, title: 'New Collection', _key: Math.random().toString(36).substring(2, 9) }]);
+                        setNewBestCard({ imageAssetRef: '', imageUrl: '', title: '', href: '/collection/new-arrivals' });
+                      }} className="w-full py-1 bg-primary text-white text-[10px] font-bold rounded">Add Collection Card</button>
+                    )}
+                  </div>
+                )}
+
+                {/* 3. Popular Categories Form */}
+                {selectedSection === 'popular' && (
+                  <div className="space-y-4">
+                    {homePopular.map((item, index) => (
+                      <div key={item._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
+                        <div className="flex justify-between items-center">
+                          <input type="text" value={item.name} onChange={(e) => { const c = [...homePopular]; c[index].name = e.target.value; setHomePopular(c); }} className="font-bold border-b border-transparent focus:border-primary focus:outline-none text-[11px] bg-transparent" />
+                          <button onClick={() => setHomePopular(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3 h-3" /></button>
+                        </div>
+                        <div className="flex gap-2 items-center">
+                          <div className="w-10 h-10 rounded-full relative overflow-hidden bg-surface-container border border-[#E1E3E5]">
+                            {item.imageUrl && <Image src={item.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
+                          </div>
+                          <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
+                            Change Image
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'popular', index)} className="hidden" />
+                          </label>
+                        </div>
+                        <input type="text" value={item.link} onChange={(e) => { const c = [...homePopular]; c[index].link = e.target.value; setHomePopular(c); }} placeholder="Slug link" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white font-mono" />
+                      </div>
+                    ))}
+                    <label className="w-full flex items-center justify-center gap-1 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
+                      <Plus className="w-3.5 h-3.5" /> Upload Circle Image
+                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-popular', 'new')} className="hidden" />
+                    </label>
+                    {newPopularCard.imageUrl && (
+                      <button onClick={() => {
+                        setHomePopular(p => [...p, { ...newPopularCard, name: 'New Category', _key: Math.random().toString(36).substring(2, 9) }]);
+                        setNewPopularCard({ imageAssetRef: '', imageUrl: '', name: '', link: '/collection/new-arrivals' });
+                      }} className="w-full py-1 bg-primary text-white text-[10px] font-bold rounded font-body-sm">Add Circle Card</button>
+                    )}
+                  </div>
+                )}
+
+                {/* 4. Showcase Sections Form */}
+                {selectedSection === 'sections' && (
+                  <div className="space-y-4">
+                    {homeSections.map((sec, index) => (
+                      <div key={sec._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-3">
+                        <div className="flex items-center justify-between">
+                          <input type="text" value={sec.title} onChange={(e) => { const c = [...homeSections]; c[index].title = e.target.value; setHomeSections(c); }} className="font-bold border-b border-transparent focus:border-primary focus:outline-none text-[11px] bg-transparent" />
+                          <button onClick={() => setHomeSections(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3 h-3" /></button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-[10px]">
+                          <div>
+                            <label className="font-bold text-on-surface-variant block mb-1">Collection Slug</label>
+                            <input type="text" value={sec.collectionSlug} onChange={(e) => { const c = [...homeSections]; c[index].collectionSlug = e.target.value; setHomeSections(c); }} className="w-full px-2 py-1 border border-[#E1E3E5] rounded bg-white font-mono" />
+                          </div>
+                          <div>
+                            <label className="font-bold text-on-surface-variant block mb-1">Max Products limit</label>
+                            <input type="number" value={sec.maxProducts} onChange={(e) => { const c = [...homeSections]; c[index].maxProducts = Number(e.target.value); setHomeSections(c); }} className="w-full px-2 py-1 border border-[#E1E3E5] rounded bg-white" />
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <input type="checkbox" id={`sm-pe-${index}`} checked={sec.showMoreButton} onChange={(e) => { const c = [...homeSections]; c[index].showMoreButton = e.target.checked; setHomeSections(c); }} className="h-3.5 w-3.5 text-primary border-[#E1E3E5] rounded" />
+                          <label htmlFor={`sm-pe-${index}`} className="text-[10px] font-bold text-on-surface select-none cursor-pointer">Show "Show More" Button</label>
+                        </div>
+                      </div>
+                    ))}
+                    <button onClick={() => {
+                      setHomeSections(p => [...p, { title: 'New Showcase', collectionSlug: 'new-arrivals', maxProducts: 8, showMoreButton: true, gridColumns: { desktop: 4, tablet: 3, mobile: 2 }, _key: Math.random().toString(36).substring(2, 9) }]);
+                    }} className="w-full border border-[#E1E3E5] py-2 text-center text-primary font-bold hover:bg-primary-container/10 border-dashed rounded-lg">Add Showcase Section</button>
+                  </div>
+                )}
+
+                {/* 5. About Hero Form */}
+                {selectedSection === 'about-hero' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Subtitle / Established</label>
+                      <input type="text" value={aboutSettings.heroSubtitle} onChange={(e) => setAboutSettings(p => ({ ...p, heroSubtitle: e.target.value }))} className="w-full px-2 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Heading Title</label>
+                      <textarea value={aboutSettings.heroTitle} onChange={(e) => setAboutSettings(p => ({ ...p, heroTitle: e.target.value }))} rows={3} className="w-full px-2 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Hero Image</label>
+                      <div className="flex gap-2 items-center mt-1">
+                        <div className="w-16 h-10 relative rounded overflow-hidden border border-[#E1E3E5] bg-[#F1F3F5]">
+                          {aboutSettings.heroImageUrl && <Image src={aboutSettings.heroImageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
+                        </div>
+                        <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
+                          Replace Image
+                          <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'about-hero', 'hero')} className="hidden" />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 6. About Heritage Form */}
+                {selectedSection === 'about-heritage' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Section Title</label>
+                      <input type="text" value={aboutSettings.heritageTitle} onChange={(e) => setAboutSettings(p => ({ ...p, heritageTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Heritage Content Text</label>
+                      <textarea value={aboutSettings.heritageText} onChange={(e) => setAboutSettings(p => ({ ...p, heritageText: e.target.value }))} rows={5} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-2">
+                      <div>
+                        <label className="font-bold text-on-surface-variant block mb-1">Image 1</label>
+                        <label className="w-full flex items-center justify-center py-2 border border-dashed border-[#E1E3E5] rounded hover:bg-surface-container cursor-pointer font-bold">
+                          Upload
+                          <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'about-heritage1', 'h1')} className="hidden" />
+                        </label>
+                      </div>
+                      <div>
+                        <label className="font-bold text-on-surface-variant block mb-1">Image 2</label>
+                        <label className="w-full flex items-center justify-center py-2 border border-dashed border-[#E1E3E5] rounded hover:bg-surface-container cursor-pointer font-bold">
+                          Upload
+                          <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'about-heritage2', 'h2')} className="hidden" />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 7. About Journey Form */}
+                {selectedSection === 'about-journey' && (
+                  <div className="space-y-4">
+                    {aboutSettings.milestones.map((m, idx) => (
+                      <div key={idx} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-1.5 relative">
+                        <div className="flex justify-between items-center">
+                          <input type="text" value={m.year} onChange={(e) => {
+                            const c = [...aboutSettings.milestones]; c[idx].year = e.target.value; setAboutSettings(p => ({ ...p, milestones: c }));
+                          }} className="font-bold text-secondary text-[11px] border-b border-transparent focus:border-primary focus:outline-none w-16" />
+                          <button onClick={() => {
+                            const c = aboutSettings.milestones.filter((_, i) => i !== idx); setAboutSettings(p => ({ ...p, milestones: c }));
+                          }} className="text-error"><Trash2 className="w-3 h-3" /></button>
+                        </div>
+                        <input type="text" value={m.title} onChange={(e) => {
+                          const c = [...aboutSettings.milestones]; c[idx].title = e.target.value; setAboutSettings(p => ({ ...p, milestones: c }));
+                        }} placeholder="Milestone Title" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
+                        <textarea value={m.description} onChange={(e) => {
+                          const c = [...aboutSettings.milestones]; c[idx].description = e.target.value; setAboutSettings(p => ({ ...p, milestones: c }));
+                        }} placeholder="Description text" rows={2} className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded resize-none" />
+                      </div>
+                    ))}
+                    <button onClick={() => {
+                      setAboutSettings(p => ({ ...p, milestones: [...p.milestones, { year: '2026', title: 'New milestone', description: 'Description text...' }] }));
+                    }} className="w-full py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg text-center hover:bg-primary-container/10">Add Milestone Card</button>
+                  </div>
+                )}
+
+                {/* 8. About Artisans Form */}
+                {selectedSection === 'about-artisans' && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Artisans Title</label>
+                      <input type="text" value={aboutSettings.artisansTitle} onChange={(e) => setAboutSettings(p => ({ ...p, artisansTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded mt-1 bg-white" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Description Subtitle</label>
+                      <textarea value={aboutSettings.artisansSubtitle} onChange={(e) => setAboutSettings(p => ({ ...p, artisansSubtitle: e.target.value }))} rows={3} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded mt-1 bg-white resize-none" />
+                    </div>
+                    {aboutSettings.artisans.map((artisan, index) => (
+                      <div key={artisan._key || index} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-[10px] text-black">Member {index + 1}</span>
+                          <button onClick={() => {
+                            const c = aboutSettings.artisans.filter((_, i) => i !== index); setAboutSettings(p => ({ ...p, artisans: c }));
+                          }} className="text-error"><Trash2 className="w-3 h-3" /></button>
+                        </div>
+                        <div className="flex gap-2 items-center">
+                          <div className="w-10 h-12 relative rounded border border-[#E1E3E5] bg-surface-container">
+                            {artisan.imageUrl && <Image src={artisan.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
+                          </div>
+                          <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
+                            Change Photo
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'about-artisan', index)} className="hidden" />
+                          </label>
+                        </div>
+                        <input type="text" value={artisan.name} onChange={(e) => {
+                          const c = [...aboutSettings.artisans]; c[index].name = e.target.value; setAboutSettings(p => ({ ...p, artisans: c }));
+                        }} placeholder="Artisan Name" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
+                        <input type="text" value={artisan.role} onChange={(e) => {
+                          const c = [...aboutSettings.artisans]; c[index].role = e.target.value; setAboutSettings(p => ({ ...p, artisans: c }));
+                        }} placeholder="Artisan Role" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
+                      </div>
+                    ))}
+                    <label className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
+                      <Plus className="w-3.5 h-3.5" /> Upload Portrait
+                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-artisan', 'new')} className="hidden" />
+                    </label>
+                  </div>
+                )}
+
+                {/* 9. About Atelier Form */}
+                {selectedSection === 'about-atelier' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Atelier Title</label>
+                      <input type="text" value={aboutSettings.atelierTitle} onChange={(e) => setAboutSettings(p => ({ ...p, atelierTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Atelier Location/City</label>
+                      <input type="text" value={aboutSettings.atelierCity} onChange={(e) => setAboutSettings(p => ({ ...p, atelierCity: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Address Details</label>
+                      <textarea value={aboutSettings.atelierAddress} onChange={(e) => setAboutSettings(p => ({ ...p, atelierAddress: e.target.value }))} rows={3} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Flagship Description</label>
+                      <textarea value={aboutSettings.atelierDescription} onChange={(e) => setAboutSettings(p => ({ ...p, atelierDescription: e.target.value }))} rows={4} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
+                    </div>
+                  </div>
+                )}
+
+                {/* 10. Contact Hero Form */}
+                {selectedSection === 'contact-hero' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Main Title</label>
+                      <input type="text" value={contactSettings.heroTitle} onChange={(e) => setContactSettings(p => ({ ...p, heroTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Subtitle Header</label>
+                      <input type="text" value={contactSettings.heroSubtitle} onChange={(e) => setContactSettings(p => ({ ...p, heroSubtitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant font-body-sm block mb-1">Background Image</label>
+                      <label className="w-full flex items-center justify-center py-2 border border-dashed border-[#E1E3E5] rounded hover:bg-surface-container cursor-pointer font-bold">
+                        Upload
+                        <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'contact-hero', 'hero')} className="hidden" />
+                      </label>
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Intro Description</label>
+                      <textarea value={contactSettings.heroDescription} onChange={(e) => setContactSettings(p => ({ ...p, heroDescription: e.target.value }))} rows={3} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
+                    </div>
+                  </div>
+                )}
+
+                {/* 11. Contact Form Form */}
+                {selectedSection === 'contact-form' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Form Title</label>
+                      <input type="text" value={contactSettings.formTitle} onChange={(e) => setContactSettings(p => ({ ...p, formTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                  </div>
+                )}
+
+                {/* 12. Contact Services Form */}
+                {selectedSection === 'contact-services' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Box Heading Title</label>
+                      <input type="text" value={contactSettings.servicesTitle} onChange={(e) => setContactSettings(p => ({ ...p, servicesTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Phone Number</label>
+                      <input type="text" value={contactSettings.phone} onChange={(e) => setContactSettings(p => ({ ...p, phone: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Email Address</label>
+                      <input type="text" value={contactSettings.email} onChange={(e) => setContactSettings(p => ({ ...p, email: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">WhatsApp Subtitle text</label>
+                      <input type="text" value={contactSettings.whatsapp} onChange={(e) => setContactSettings(p => ({ ...p, whatsapp: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                  </div>
+                )}
+
+                {/* 13. Contact Outlets Form */}
+                {selectedSection === 'contact-outlets' && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">Section Title</label>
+                      <input type="text" value={contactSettings.outletsTitle} onChange={(e) => setContactSettings(p => ({ ...p, outletsTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    {contactSettings.boutiques.map((boutique, index) => (
+                      <div key={boutique._key || index} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-primary">{boutique.city || `Outlet ${index + 1}`}</span>
+                          <button onClick={() => {
+                            const c = contactSettings.boutiques.filter((_, i) => i !== index); setContactSettings(p => ({ ...p, boutiques: c }));
+                          }} className="text-error"><Trash2 className="w-3 h-3" /></button>
+                        </div>
+                        <div className="flex gap-2 items-center">
+                          <div className="w-10 h-10 relative rounded border border-[#E1E3E5] bg-surface-container">
+                            {boutique.imageUrl && <Image src={boutique.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
+                          </div>
+                          <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
+                            Change Image
+                            <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'contact-boutique', index)} className="hidden" />
+                          </label>
+                        </div>
+                        <input type="text" value={boutique.city} onChange={(e) => {
+                          const c = [...contactSettings.boutiques]; c[index].city = e.target.value; setContactSettings(p => ({ ...p, boutiques: c }));
+                        }} placeholder="City Name" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
+                        <textarea value={boutique.address} onChange={(e) => {
+                          const c = [...contactSettings.boutiques]; c[index].address = e.target.value; setContactSettings(p => ({ ...p, boutiques: c }));
+                        }} placeholder="Address" rows={2} className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded resize-none" />
+                        <input type="text" value={boutique.phone} onChange={(e) => {
+                          const c = [...contactSettings.boutiques]; c[index].phone = e.target.value; setContactSettings(p => ({ ...p, boutiques: c }));
+                        }} placeholder="Phone" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
+                        <input type="text" value={boutique.hours} onChange={(e) => {
+                          const c = [...contactSettings.boutiques]; c[index].hours = e.target.value; setContactSettings(p => ({ ...p, boutiques: c }));
+                        }} placeholder="Operating Hours" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
+                      </div>
+                    ))}
+                    <label className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
+                      <Plus className="w-3.5 h-3.5" /> Upload Outlet Image
+                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-boutique', 'new')} className="hidden" />
+                    </label>
+                  </div>
+                )}
+
+                {/* 14. Contact Consultations Form */}
+                {selectedSection === 'contact-consultations' && (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="font-bold text-on-surface-variant">CTA Title</label>
+                      <input type="text" value={contactSettings.consultationsTitle} onChange={(e) => setContactSettings(p => ({ ...p, consultationsTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
+                    </div>
+                    <div>
+                      <label className="font-bold text-on-surface-variant">CTA Description Text</label>
+                      <textarea value={contactSettings.consultationsDescription} onChange={(e) => setContactSettings(p => ({ ...p, consultationsDescription: e.target.value }))} rows={5} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* PANEL 2 (CENTER): Web Storefront Real-Time Preview Panel (Flex-1) */}
-        <div className="flex-1 bg-[#F0F2F5] p-4 overflow-y-auto flex justify-center items-start no-scrollbar">
-          <div className={`w-full bg-white rounded-xl shadow-lg border border-[#E1E3E5] overflow-hidden flex flex-col min-h-[500px] transition-all duration-300 ${previewDevice === 'mobile' ? 'max-w-[360px]' : 'max-w-4xl'}`}>
+        {/* WEB PREVIEW PANEL (CENTER/FLEX-1) — NOW OCCUPIES ALL REMAINING SPACE */}
+        <div className="flex-1 bg-[#F0F2F5] p-5 overflow-y-auto flex justify-center items-start no-scrollbar">
+          <div className={`w-full bg-white rounded-xl shadow-lg border border-[#E1E3E5] overflow-hidden flex flex-col min-h-[500px] transition-all duration-300 ${previewDevice === 'mobile' ? 'max-w-[360px]' : 'max-w-5xl'}`}>
             {/* Mock address bar */}
             <div className="h-9 bg-white border-b border-[#E1E3E5] px-3 flex items-center justify-between select-none shrink-0">
               <div className="flex gap-1">
@@ -548,14 +1028,14 @@ const PageCustomizer = () => {
               {/* HOME VIEWPORT */}
               {currentPage === 'home' && (
                 <div className="text-xs">
-                  {/* Hero banner */}
-                  <div className={`relative aspect-[2/1] w-full bg-[#f6f4ef] overflow-hidden flex items-center justify-center border-b border-[#E1E3E5] ${selectedSection === 'hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('hero')}>
+                  {/* Hero carousel */}
+                  <div className={`relative aspect-[2.4/1] w-full bg-[#f6f4ef] overflow-hidden flex items-center justify-center border-b border-[#E1E3E5] cursor-pointer ${selectedSection === 'hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('hero')}>
                     {homeBanners.length > 0 && homeBanners[0].imageUrl ? (
                       <>
                         <Image src={homeBanners[0].imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />
-                        <div className="absolute inset-0 bg-black/35 flex flex-col justify-center px-6 text-white">
+                        <div className="absolute inset-0 bg-black/35 flex flex-col justify-center px-8 text-white">
                           <span className="text-[9px] tracking-wider uppercase">{homeBanners[0].tag}</span>
-                          <h2 className="text-lg font-bold font-serif leading-tight mt-0.5">{homeBanners[0].title}</h2>
+                          <h2 className="text-xl font-bold font-serif leading-tight mt-0.5">{homeBanners[0].title}</h2>
                           <p className="text-[8px] mt-0.5 opacity-90 max-w-xs">{homeBanners[0].description}</p>
                         </div>
                       </>
@@ -565,14 +1045,14 @@ const PageCustomizer = () => {
                   </div>
 
                   {/* Best Categories */}
-                  <div className={`p-4 space-y-3 ${selectedSection === 'best' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('best')}>
+                  <div className={`p-6 space-y-3 cursor-pointer ${selectedSection === 'best' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('best')}>
                     <h3 className="font-bold text-sm text-black">Best Collections</h3>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-4 gap-4">
                       {(homeBest.length > 0 ? homeBest : DEFAULT_BEST_CATEGORIES).slice(0, 4).map((item, i) => (
-                        <div key={i} className="aspect-[0.8] relative bg-surface-container rounded-lg overflow-hidden border border-[#E1E3E5]">
+                        <div key={i} className="aspect-[0.75] relative bg-surface-container rounded-lg overflow-hidden border border-[#E1E3E5]">
                           {item.imageUrl && <Image src={item.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                          <div className="absolute inset-0 bg-black/40 flex items-end p-2 text-white">
-                            <span className="font-bold text-[9px]">{item.title || 'Category'}</span>
+                          <div className="absolute inset-0 bg-black/40 flex items-end p-3 text-white">
+                            <span className="font-bold text-[10px]">{item.title || 'Category'}</span>
                           </div>
                         </div>
                       ))}
@@ -580,15 +1060,15 @@ const PageCustomizer = () => {
                   </div>
 
                   {/* Popular Categories */}
-                  <div className={`p-4 space-y-3 border-t border-[#E1E3E5]/50 ${selectedSection === 'popular' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('popular')}>
+                  <div className={`p-6 space-y-3 border-t border-[#E1E3E5]/50 cursor-pointer ${selectedSection === 'popular' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('popular')}>
                     <h3 className="font-bold text-sm text-black">Popular Categories</h3>
-                    <div className="flex gap-3 overflow-x-auto pb-1 no-scrollbar">
+                    <div className="flex gap-4 overflow-x-auto pb-1 no-scrollbar">
                       {(homePopular.length > 0 ? homePopular : DEFAULT_POPULAR_CATEGORIES).map((item, i) => (
                         <div key={i} className="flex flex-col items-center shrink-0">
-                          <div className="w-10 h-10 rounded-full relative overflow-hidden bg-surface-container border border-secondary/20">
+                          <div className="w-14 h-14 rounded-full relative overflow-hidden bg-surface-container border border-secondary/20">
                             {item.imageUrl && <Image src={item.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
                           </div>
-                          <span className="text-[8px] font-bold mt-1 uppercase tracking-wider text-primary">{item.name || 'Category'}</span>
+                          <span className="text-[9px] font-bold mt-1.5 uppercase tracking-wider text-primary">{item.name || 'Category'}</span>
                         </div>
                       ))}
                     </div>
@@ -596,27 +1076,27 @@ const PageCustomizer = () => {
 
                   {/* Product Showcase Sections */}
                   {(homeSections.length > 0 ? homeSections : DEFAULT_PRODUCT_SECTIONS).map((sec, i) => (
-                    <div key={i} className={`p-4 border-t border-[#E1E3E5]/50 space-y-3 ${selectedSection === 'sections' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('sections')}>
+                    <div key={i} className={`p-6 border-t border-[#E1E3E5]/50 space-y-3 cursor-pointer ${selectedSection === 'sections' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('sections')}>
                       <div>
                         <h3 className="font-bold text-sm text-black">{sec.title}</h3>
-                        <p className="text-[8px] text-on-surface-variant/80 tracking-widest uppercase">Featured Styles</p>
+                        <p className="text-[9px] text-on-surface-variant/80 tracking-widest uppercase">Featured Styles</p>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        {[1, 2].map((_, j) => (
-                          <div key={j} className="bg-surface-container-low border border-[#E1E3E5] rounded-lg p-2 flex flex-col gap-2">
+                      <div className="grid grid-cols-4 gap-4">
+                        {[1, 2, 3, 4].map((_, j) => (
+                          <div key={j} className="bg-surface-container-low border border-[#E1E3E5] rounded-lg p-2.5 flex flex-col gap-2">
                             <div className="aspect-[3/4] bg-surface-container-high relative rounded overflow-hidden">
                               <div className="absolute inset-0 bg-black/5 flex items-center justify-center text-on-surface-variant/20 text-lg">👕</div>
                             </div>
                             <div className="space-y-0.5">
-                              <div className="font-bold text-[9px] text-black">Sample Product</div>
-                              <div className="text-[9px] text-secondary">PKR 4,500</div>
+                              <div className="font-bold text-[10px] text-black">Sample Product</div>
+                              <div className="text-[10px] text-secondary">PKR 4,500</div>
                             </div>
                           </div>
                         ))}
                       </div>
                       {sec.showMoreButton && (
                         <div className="flex justify-center pt-2">
-                          <button className="border border-primary text-primary px-4 py-1 text-[8px] uppercase tracking-wider">Show More</button>
+                          <button className="border border-primary text-primary px-4 py-1 text-[9px] uppercase tracking-wider">Show More</button>
                         </div>
                       )}
                     </div>
@@ -627,36 +1107,36 @@ const PageCustomizer = () => {
               {/* ABOUT VIEWPORT */}
               {currentPage === 'about' && (
                 <div className="text-xs">
-                  {aboutSettings.showHero && (
-                    <div className={`relative h-56 w-full bg-black overflow-hidden flex items-center px-6 ${selectedSection === 'about-hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('about-hero')}>
-                      <Image src={heroImage} alt="" fill style={{ objectFit: 'cover' }} className="opacity-60" unoptimized />
+                  {showHeroAbout && (
+                    <div className={`relative h-60 w-full bg-black overflow-hidden flex items-center px-6 cursor-pointer ${selectedSection === 'about-hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('about-hero')}>
+                      <Image src={heroImageAbout} alt="" fill style={{ objectFit: 'cover' }} className="opacity-60" unoptimized />
                       <div className="relative z-10 text-white max-w-sm">
-                        <span className="text-[8px] uppercase text-secondary tracking-widest block mb-2">{heroSubtitle}</span>
-                        <h2 className="text-lg font-bold font-serif leading-tight whitespace-pre-line">{heroTitle}</h2>
+                        <span className="text-[9px] uppercase text-secondary tracking-widest block mb-2">{heroSubtitleAbout}</span>
+                        <h2 className="text-xl font-bold font-serif leading-tight whitespace-pre-line">{heroTitleAbout}</h2>
                       </div>
                     </div>
                   )}
 
-                  {aboutSettings.showHeritage && (
-                    <div className={`p-6 bg-white space-y-4 ${selectedSection === 'about-heritage' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-heritage')}>
-                      <h3 className="font-bold text-base text-black border-b border-[#E1E3E5] pb-2">{heritageTitle}</h3>
-                      <p className="text-on-surface-variant text-[10px] leading-relaxed whitespace-pre-line">{heritageText}</p>
-                      <div className="grid grid-cols-2 gap-3">
+                  {showHeritageAbout && (
+                    <div className={`p-6 bg-white space-y-4 cursor-pointer ${selectedSection === 'about-heritage' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-heritage')}>
+                      <h3 className="font-bold text-base text-black border-b border-[#E1E3E5] pb-2">{heritageTitleAbout}</h3>
+                      <p className="text-on-surface-variant text-[11px] leading-relaxed whitespace-pre-line">{heritageTextAbout}</p>
+                      <div className="grid grid-cols-2 gap-4">
                         <div className="aspect-[3/4] relative bg-surface-container rounded overflow-hidden">
-                          <Image src={heritageImage1} alt="" fill style={{ objectFit: 'cover' }} unoptimized />
+                          <Image src={heritageImage1About} alt="" fill style={{ objectFit: 'cover' }} unoptimized />
                         </div>
                         <div className="aspect-[3/4] relative bg-surface-container rounded overflow-hidden">
-                          <Image src={heritageImage2} alt="" fill style={{ objectFit: 'cover' }} unoptimized />
+                          <Image src={heritageImage2About} alt="" fill style={{ objectFit: 'cover' }} unoptimized />
                         </div>
                       </div>
                     </div>
                   )}
 
-                  {aboutSettings.showJourney && (
-                    <div className={`p-6 bg-surface-container-lowest space-y-6 ${selectedSection === 'about-journey' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-journey')}>
-                      <h3 className="font-bold text-sm text-black text-center">The Journey</h3>
+                  {showJourneyAbout && (
+                    <div className={`p-6 bg-surface-container-lowest space-y-6 cursor-pointer ${selectedSection === 'about-journey' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-journey')}>
+                      <h3 className="font-bold text-base text-black text-center">The Journey</h3>
                       <div className="space-y-4 max-w-md mx-auto">
-                        {milestones.map((milestone, idx) => (
+                        {milestonesAbout.map((milestone, idx) => (
                           <div key={idx} className="flex gap-4 text-[10px]">
                             <span className="font-bold text-secondary text-xs">{milestone.year}</span>
                             <div>
@@ -669,34 +1149,34 @@ const PageCustomizer = () => {
                     </div>
                   )}
 
-                  {aboutSettings.showArtisans && (
-                    <div className={`p-6 bg-white space-y-6 ${selectedSection === 'about-artisans' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-artisans')}>
+                  {showArtisansAbout && (
+                    <div className={`p-6 bg-white space-y-6 cursor-pointer ${selectedSection === 'about-artisans' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-artisans')}>
                       <div className="space-y-1">
-                        <h3 className="font-bold text-sm text-black leading-tight whitespace-pre-line">{artisansTitle}</h3>
-                        <p className="text-[9px] text-on-surface-variant/80">{artisansSubtitle}</p>
+                        <h3 className="font-bold text-base text-black leading-tight whitespace-pre-line">{artisansTitleAbout}</h3>
+                        <p className="text-[10px] text-on-surface-variant/80">{artisansSubtitleAbout}</p>
                       </div>
-                      <div className="grid grid-cols-3 gap-3">
-                        {artisans.slice(0, 3).map((artisan, idx) => (
+                      <div className="grid grid-cols-3 gap-4">
+                        {artisansAbout.slice(0, 3).map((artisan, idx) => (
                           <div key={idx} className="text-center">
                             <div className="aspect-[3/4] relative bg-surface-container rounded overflow-hidden border border-[#E1E3E5]">
                               {artisan.image && <Image src={artisan.image} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
                             </div>
-                            <div className="font-bold text-[9px] mt-2 text-black truncate">{artisan.name}</div>
-                            <div className="text-[8px] text-on-surface-variant truncate">{artisan.role}</div>
+                            <div className="font-bold text-[10px] mt-2 text-black truncate">{artisan.name}</div>
+                            <div className="text-[9px] text-on-surface-variant truncate">{artisan.role}</div>
                           </div>
                         ))}
                       </div>
                     </div>
                   )}
 
-                  {aboutSettings.showAtelier && (
-                    <div className={`p-6 bg-primary text-on-primary text-center ${selectedSection === 'about-atelier' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('about-atelier')}>
-                      <h3 className="font-bold text-sm">{atelierTitle}</h3>
+                  {showAtelierAbout && (
+                    <div className={`p-8 bg-primary text-on-primary text-center cursor-pointer ${selectedSection === 'about-atelier' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('about-atelier')}>
+                      <h3 className="font-bold text-base">{atelierTitleAbout}</h3>
                       <div className="w-12 h-px bg-secondary mx-auto my-3" />
                       <div className="bg-white/5 border border-white/10 rounded p-4 max-w-sm mx-auto text-[10px]">
-                        <h4 className="font-bold text-secondary-fixed mb-1">{atelierCity}</h4>
-                        <p className="opacity-85 whitespace-pre-line">{atelierAddress}</p>
-                        <p className="opacity-90 mt-2">{atelierDescription}</p>
+                        <h4 className="font-bold text-secondary-fixed mb-1">{atelierCityAbout}</h4>
+                        <p className="opacity-85 whitespace-pre-line">{atelierAddressAbout}</p>
+                        <p className="opacity-90 mt-2">{atelierDescriptionAbout}</p>
                       </div>
                     </div>
                   )}
@@ -706,21 +1186,21 @@ const PageCustomizer = () => {
               {/* CONTACT VIEWPORT */}
               {currentPage === 'contact' && (
                 <div className="text-xs">
-                  {showHero && (
-                    <div className={`relative h-48 w-full bg-black overflow-hidden flex items-center justify-center text-center px-6 ${selectedSection === 'contact-hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-hero')}>
-                      <Image src={heroImage} alt="" fill style={{ objectFit: 'cover' }} className="opacity-60" unoptimized />
+                  {showHeroContact && (
+                    <div className={`relative h-48 w-full bg-black overflow-hidden flex items-center justify-center text-center px-6 cursor-pointer ${selectedSection === 'contact-hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-hero')}>
+                      <Image src={heroImageContact} alt="" fill style={{ objectFit: 'cover' }} className="opacity-60" unoptimized />
                       <div className="relative z-10 text-white max-w-md">
-                        <span className="text-[8px] uppercase tracking-widest text-white/90 block mb-2">{heroSubtitle}</span>
-                        <h2 className="text-lg font-bold font-serif leading-tight">{heroTitle}</h2>
-                        <p className="text-[8px] mt-1 opacity-85 max-w-xs mx-auto">{heroDescription}</p>
+                        <span className="text-[9px] uppercase tracking-widest text-white/90 block mb-2">{heroSubtitleContact}</span>
+                        <h2 className="text-xl font-bold font-serif leading-tight">{heroTitleContact}</h2>
+                        <p className="text-[9px] mt-1 opacity-85 max-w-xs mx-auto">{heroDescriptionContact}</p>
                       </div>
                     </div>
                   )}
 
                   <div className="p-6 bg-white grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {showForm && (
-                      <div className={`p-4 border border-secondary/10 rounded space-y-4 ${selectedSection === 'contact-form' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('contact-form')}>
-                        <h3 className="font-bold text-sm text-black">{formTitle}</h3>
+                    {showFormContact && (
+                      <div className={`p-4 border border-secondary/10 rounded space-y-4 cursor-pointer ${selectedSection === 'contact-form' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('contact-form')}>
+                        <h3 className="font-bold text-sm text-black">{formTitleContact}</h3>
                         <div className="space-y-2">
                           <input type="text" placeholder="Full Name" className="w-full bg-[#F8F9FA] border border-[#E1E3E5] px-2 py-1.5 rounded text-[9px]" disabled />
                           <input type="email" placeholder="Email" className="w-full bg-[#F8F9FA] border border-[#E1E3E5] px-2 py-1.5 rounded text-[9px]" disabled />
@@ -729,28 +1209,28 @@ const PageCustomizer = () => {
                       </div>
                     )}
 
-                    {showServices && (
-                      <div className={`bg-secondary-container/10 p-4 border border-secondary/10 rounded space-y-4 ${selectedSection === 'contact-services' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-services')}>
-                        <h3 className="font-bold text-sm text-black">{servicesTitle}</h3>
+                    {showServicesContact && (
+                      <div className={`bg-secondary-container/10 p-4 border border-secondary/10 rounded space-y-4 cursor-pointer ${selectedSection === 'contact-services' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-services')}>
+                        <h3 className="font-bold text-sm text-black">{servicesTitleContact}</h3>
                         <div className="space-y-3 text-[9px]">
-                          {phoneVal && <div className="flex gap-2"><Phone className="w-3.5 h-3.5" /><div><span className="font-bold block">Call Us</span><span className="text-on-surface-variant">{phoneVal}</span></div></div>}
-                          {emailVal && <div className="flex gap-2"><Mail className="w-3.5 h-3.5" /><div><span className="font-bold block">Email</span><span className="text-on-surface-variant">{emailVal}</span></div></div>}
-                          {whatsappVal && <div className="flex gap-2"><MessageCircle className="w-3.5 h-3.5" /><div><span className="font-bold block">WhatsApp</span><span className="text-on-surface-variant">{whatsappVal}</span></div></div>}
+                          {phoneValContact && <div className="flex gap-2"><Phone className="w-3.5 h-3.5" /><div><span className="font-bold block">Call Us</span><span className="text-on-surface-variant">{phoneValContact}</span></div></div>}
+                          {emailValContact && <div className="flex gap-2"><Mail className="w-3.5 h-3.5" /><div><span className="font-bold block">Email</span><span className="text-on-surface-variant">{emailValContact}</span></div></div>}
+                          {whatsappValContact && <div className="flex gap-2"><MessageCircle className="w-3.5 h-3.5" /><div><span className="font-bold block">WhatsApp</span><span className="text-on-surface-variant">{whatsappValContact}</span></div></div>}
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {showOutlets && (
-                    <div className={`p-6 bg-white border-t border-[#E1E3E5]/50 space-y-4 ${selectedSection === 'contact-outlets' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('contact-outlets')}>
-                      <h3 className="font-bold text-sm text-black border-b border-[#E1E3E5] pb-2">{outletsTitle}</h3>
+                  {showOutletsContact && (
+                    <div className={`p-6 bg-white border-t border-[#E1E3E5]/50 space-y-4 cursor-pointer ${selectedSection === 'contact-outlets' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('contact-outlets')}>
+                      <h3 className="font-bold text-sm text-black border-b border-[#E1E3E5] pb-2">{outletsTitleContact}</h3>
                       <div className="grid grid-cols-2 gap-4">
-                        {boutiques.slice(0, 2).map((outlet, idx) => (
+                        {boutiquesContact.slice(0, 2).map((outlet, idx) => (
                           <div key={idx} className="p-2 border border-[#E1E3E5] rounded-lg space-y-2">
                             <div className="aspect-[4/3] bg-surface-container relative rounded overflow-hidden">
                               {outlet.image && <Image src={outlet.image} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
                             </div>
-                            <div className="space-y-1 text-[8px]">
+                            <div className="space-y-1 text-[9px]">
                               <div className="font-bold text-black">{outlet.city}</div>
                               <div className="text-on-surface-variant line-clamp-1">{outlet.address}</div>
                             </div>
@@ -760,485 +1240,16 @@ const PageCustomizer = () => {
                     </div>
                   )}
 
-                  {showConsultations && (
-                    <div className={`p-6 bg-surface-container-lowest text-center border-t border-[#E1E3E5]/50 ${selectedSection === 'contact-consultations' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-consultations')}>
+                  {showConsultationsContact && (
+                    <div className={`p-8 bg-surface-container-lowest text-center border-t border-[#E1E3E5]/50 cursor-pointer ${selectedSection === 'contact-consultations' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-consultations')}>
                       <Star className="text-secondary mx-auto w-5 h-5 mb-2 animate-pulse" fill="currentColor" />
-                      <h3 className="font-bold text-xs text-black">{consultationsTitle}</h3>
-                      <p className="text-on-surface-variant text-[9px] max-w-sm mx-auto mt-1 leading-relaxed">{consultationsDescription}</p>
+                      <h3 className="font-bold text-xs text-black">{consultationsTitleContact}</h3>
+                      <p className="text-on-surface-variant text-[9px] max-w-sm mx-auto mt-1 leading-relaxed">{consultationsDescriptionContact}</p>
                     </div>
                   )}
                 </div>
               )}
             </div>
-          </div>
-        </div>
-
-        {/* PANEL 3 (RIGHT): Selected Section Properties Panel (Width: 320px) */}
-        <div className="w-80 border-l border-[#E1E3E5] bg-white flex flex-col overflow-y-auto shrink-0 select-none no-scrollbar">
-          
-          <div className="px-4 py-2 border-b border-[#E1E3E5] bg-[#FCFDFD] flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Properties</span>
-            <span className="text-[9px] font-bold text-secondary capitalize">{selectedSection || 'No selection'}</span>
-          </div>
-
-          <div className="flex-1 p-4 space-y-4 text-xs">
-            
-            {/* NO SELECTION PROMPT */}
-            {!selectedSection && (
-              <div className="flex flex-col items-center justify-center py-20 text-center text-on-surface-variant/60">
-                <Settings className="w-10 h-10 mb-3 text-on-surface-variant/30 animate-spin-slow" />
-                <p className="font-semibold text-xs text-on-surface">No section selected</p>
-                <p className="text-[10px] mt-1 px-4 leading-relaxed">Select a section in the left panel or click directly on the live preview elements to edit their content.</p>
-              </div>
-            )}
-
-            {/* HERO CAROUSEL PROPERTIES */}
-            {selectedSection === 'hero' && (
-              <div className="space-y-4">
-                <span className="font-bold text-xs text-primary block">Slideshow Slides</span>
-                {homeBanners.map((banner, index) => (
-                  <div key={banner._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2 relative">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-black text-[11px]">Slide {index + 1}</span>
-                      <button onClick={() => setHomeBanners(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3.5 h-3.5" /></button>
-                    </div>
-
-                    <div className="flex gap-2 items-center">
-                      <div className="w-14 h-8 relative rounded overflow-hidden bg-surface-container border border-[#E1E3E5]">
-                        {banner.imageUrl && <Image src={banner.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                      </div>
-                      <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
-                        Upload Image
-                        <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'banner', index)} className="hidden" />
-                      </label>
-                    </div>
-
-                    <input type="text" value={banner.title} onChange={(e) => { const c = [...homeBanners]; c[index].title = e.target.value; setHomeBanners(c); }} placeholder="Heading title" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white" />
-                    <input type="text" value={banner.tag} onChange={(e) => { const c = [...homeBanners]; c[index].tag = e.target.value; setHomeBanners(c); }} placeholder="Tag label" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white" />
-                    <input type="text" value={banner.href} onChange={(e) => { const c = [...homeBanners]; c[index].href = e.target.value; setHomeBanners(c); }} placeholder="Redirect Link" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white font-mono" />
-                    <textarea value={banner.description} onChange={(e) => { const c = [...homeBanners]; c[index].description = e.target.value; setHomeBanners(c); }} placeholder="Description text" rows={2} className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white resize-none" />
-                  </div>
-                ))}
-                
-                <label className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
-                  <Plus className="w-3.5 h-3.5" /> Upload & Add Banner
-                  <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-banner', 'new')} className="hidden" />
-                </label>
-                {newBanner.imageUrl && (
-                  <button onClick={() => {
-                    setHomeBanners(p => [...p, { ...newBanner, _key: Math.random().toString(36).substring(2, 9) }]);
-                    setNewBanner({ imageAssetRef: '', imageUrl: '', href: '/collection/new-arrivals', tag: '', title: '', description: '', alt: '' });
-                  }} className="w-full py-1 bg-primary text-white rounded text-[10px] font-bold">Add Uploaded Slide</button>
-                )}
-              </div>
-            )}
-
-            {/* BEST COLLECTIONS PROPERTIES */}
-            {selectedSection === 'best' && (
-              <div className="space-y-4">
-                <span className="font-bold text-xs text-primary block text-center uppercase">Grid Categories Cards</span>
-                {homeBest.map((item, index) => (
-                  <div key={item._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
-                    <div className="flex justify-between items-center">
-                      <input type="text" value={item.title} onChange={(e) => { const c = [...homeBest]; c[index].title = e.target.value; setHomeBest(c); }} className="font-bold border-b border-transparent focus:border-primary focus:outline-none text-[11px] bg-transparent" />
-                      <button onClick={() => setHomeBest(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3 h-3" /></button>
-                    </div>
-
-                    <div className="flex gap-2 items-center">
-                      <div className="w-10 h-12 relative rounded border border-[#E1E3E5] bg-surface-container">
-                        {item.imageUrl && <Image src={item.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                      </div>
-                      <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
-                        Change Image
-                        <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'best', index)} className="hidden" />
-                      </label>
-                    </div>
-                    <input type="text" value={item.href} onChange={(e) => { const c = [...homeBest]; c[index].href = e.target.value; setHomeBest(c); }} placeholder="Redirect Link" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white font-mono" />
-                  </div>
-                ))}
-
-                <label className="w-full flex items-center justify-center gap-1 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
-                  <Plus className="w-3.5 h-3.5" /> Upload Card Image
-                  <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-best', 'new')} className="hidden" />
-                </label>
-                {newBestCard.imageUrl && (
-                  <button onClick={() => {
-                    setHomeBest(p => [...p, { ...newBestCard, title: 'New Collection', _key: Math.random().toString(36).substring(2, 9) }]);
-                    setNewBestCard({ imageAssetRef: '', imageUrl: '', title: '', href: '/collection/new-arrivals' });
-                  }} className="w-full py-1 bg-primary text-white text-[10px] font-bold rounded">Add Collection Card</button>
-                )}
-              </div>
-            )}
-
-            {/* POPULAR CATEGORIES PROPERTIES */}
-            {selectedSection === 'popular' && (
-              <div className="space-y-4">
-                <span className="font-bold text-xs text-primary block text-center uppercase">Categories List Slider</span>
-                {homePopular.map((item, index) => (
-                  <div key={item._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
-                    <div className="flex justify-between items-center">
-                      <input type="text" value={item.name} onChange={(e) => { const c = [...homePopular]; c[index].name = e.target.value; setHomePopular(c); }} className="font-bold border-b border-transparent focus:border-primary focus:outline-none text-[11px] bg-transparent" />
-                      <button onClick={() => setHomePopular(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3 h-3" /></button>
-                    </div>
-
-                    <div className="flex gap-2 items-center">
-                      <div className="w-10 h-10 rounded-full relative overflow-hidden bg-surface-container border border-[#E1E3E5]">
-                        {item.imageUrl && <Image src={item.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                      </div>
-                      <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
-                        Change Image
-                        <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'popular', index)} className="hidden" />
-                      </label>
-                    </div>
-                    <input type="text" value={item.link} onChange={(e) => { const c = [...homePopular]; c[index].link = e.target.value; setHomePopular(c); }} placeholder="Slug link" className="w-full px-2 py-1 text-[10px] border border-[#E1E3E5] rounded bg-white font-mono" />
-                  </div>
-                ))}
-
-                <label className="w-full flex items-center justify-center gap-1 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
-                  <Plus className="w-3.5 h-3.5" /> Upload Circle Image
-                  <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-popular', 'new')} className="hidden" />
-                </label>
-                {newPopularCard.imageUrl && (
-                  <button onClick={() => {
-                    setHomePopular(p => [...p, { ...newPopularCard, name: 'New Category', _key: Math.random().toString(36).substring(2, 9) }]);
-                    setNewPopularCard({ imageAssetRef: '', imageUrl: '', name: '', link: '/collection/new-arrivals' });
-                  }} className="w-full py-1 bg-primary text-white text-[10px] font-bold rounded">Add Popular Circle</button>
-                )}
-              </div>
-            )}
-
-            {/* SHOWCASE SECTIONS PROPERTIES */}
-            {selectedSection === 'sections' && (
-              <div className="space-y-4">
-                <span className="font-bold text-xs text-primary block text-center uppercase">Product Showcase Layouts</span>
-                {homeSections.map((sec, index) => (
-                  <div key={sec._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-3">
-                    <div className="flex items-center justify-between">
-                      <input type="text" value={sec.title} onChange={(e) => { const c = [...homeSections]; c[index].title = e.target.value; setHomeSections(c); }} className="font-bold border-b border-transparent focus:border-primary focus:outline-none text-[11px] bg-transparent" />
-                      <button onClick={() => setHomeSections(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3 h-3" /></button>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 text-[10px]">
-                      <div>
-                        <label className="font-bold text-on-surface-variant block mb-1">Collection Slug</label>
-                        <input type="text" value={sec.collectionSlug} onChange={(e) => { const c = [...homeSections]; c[index].collectionSlug = e.target.value; setHomeSections(c); }} className="w-full px-2 py-1 border border-[#E1E3E5] rounded bg-white font-mono" />
-                      </div>
-                      <div>
-                        <label className="font-bold text-on-surface-variant block mb-1">Max Products limit</label>
-                        <input type="number" value={sec.maxProducts} onChange={(e) => { const c = [...homeSections]; c[index].maxProducts = Number(e.target.value); setHomeSections(c); }} className="w-full px-2 py-1 border border-[#E1E3E5] rounded bg-white" />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <input type="checkbox" id={`sm-pe-${index}`} checked={sec.showMoreButton} onChange={(e) => { const c = [...homeSections]; c[index].showMoreButton = e.target.checked; setHomeSections(c); }} className="h-3.5 w-3.5 text-primary border-[#E1E3E5] rounded" />
-                      <label htmlFor={`sm-pe-${index}`} className="text-[10px] font-bold text-on-surface select-none cursor-pointer">Show "Show More" Button</label>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-[9px] font-bold text-on-surface-variant uppercase block">Grid Columns (Desktop/Tablet/Mobile)</span>
-                      <div className="grid grid-cols-3 gap-1">
-                        <input type="number" min="1" max="6" value={sec.gridColumns?.desktop || 4} onChange={(e) => { const c = [...homeSections]; c[index].gridColumns.desktop = Number(e.target.value); setHomeSections(c); }} className="bg-white border border-[#E1E3E5] py-1 text-center text-[10px] rounded" title="Desktop Columns" />
-                        <input type="number" min="1" max="6" value={sec.gridColumns?.tablet || 3} onChange={(e) => { const c = [...homeSections]; c[index].gridColumns.tablet = Number(e.target.value); setHomeSections(c); }} className="bg-white border border-[#E1E3E5] py-1 text-center text-[10px] rounded" title="Tablet Columns" />
-                        <input type="number" min="1" max="6" value={sec.gridColumns?.mobile || 2} onChange={(e) => { const c = [...homeSections]; c[index].gridColumns.mobile = Number(e.target.value); setHomeSections(c); }} className="bg-white border border-[#E1E3E5] py-1 text-center text-[10px] rounded" title="Mobile Columns" />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* ABOUT HERO PROPERTIES */}
-            {selectedSection === 'about-hero' && (
-              <div className="space-y-3">
-                <span className="font-bold text-xs text-primary block uppercase">Hero Section properties</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Subtitle / Established</label>
-                  <input type="text" value={aboutSettings.heroSubtitle} onChange={(e) => setAboutSettings(p => ({ ...p, heroSubtitle: e.target.value }))} className="w-full px-2 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Heading Title</label>
-                  <textarea value={aboutSettings.heroTitle} onChange={(e) => setAboutSettings(p => ({ ...p, heroTitle: e.target.value }))} rows={3} className="w-full px-2 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Hero Image</label>
-                  <div className="flex gap-2 items-center mt-1">
-                    <div className="w-16 h-10 relative rounded overflow-hidden border border-[#E1E3E5] bg-[#F1F3F5]">
-                      {aboutSettings.heroImageUrl && <Image src={aboutSettings.heroImageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                    </div>
-                    <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
-                      Replace Image
-                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'about-hero', 'hero')} className="hidden" />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ABOUT HERITAGE PROPERTIES */}
-            {selectedSection === 'about-heritage' && (
-              <div className="space-y-3">
-                <span className="font-bold text-xs text-primary block uppercase">Heritage Properties</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Section Title</label>
-                  <input type="text" value={aboutSettings.heritageTitle} onChange={(e) => setAboutSettings(p => ({ ...p, heritageTitle: e.target.value }))} className="w-full px-2 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Heritage Content Text</label>
-                  <textarea value={aboutSettings.heritageText} onChange={(e) => setAboutSettings(p => ({ ...p, heritageText: e.target.value }))} rows={5} className="w-full px-2 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
-                </div>
-                <div className="grid grid-cols-2 gap-2 pt-2">
-                  <div>
-                    <label className="font-bold text-on-surface-variant block mb-1">Image 1</label>
-                    <label className="w-full flex items-center justify-center py-2 border border-dashed border-[#E1E3E5] rounded hover:bg-surface-container cursor-pointer">
-                      Upload
-                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'about-heritage1', 'h1')} className="hidden" />
-                    </label>
-                  </div>
-                  <div>
-                    <label className="font-bold text-on-surface-variant block mb-1">Image 2</label>
-                    <label className="w-full flex items-center justify-center py-2 border border-dashed border-[#E1E3E5] rounded hover:bg-surface-container cursor-pointer">
-                      Upload
-                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'about-heritage2', 'h2')} className="hidden" />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ABOUT JOURNEY PROPERTIES */}
-            {selectedSection === 'about-journey' && (
-              <div className="space-y-4">
-                <span className="font-bold text-xs text-primary block uppercase">Journey Milestones</span>
-                {aboutSettings.milestones.map((m, idx) => (
-                  <div key={idx} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-1.5 relative">
-                    <div className="flex justify-between items-center">
-                      <input type="text" value={m.year} onChange={(e) => {
-                        const c = [...aboutSettings.milestones]; c[idx].year = e.target.value; setAboutSettings(p => ({ ...p, milestones: c }));
-                      }} className="font-bold text-secondary text-[11px] border-b border-transparent focus:border-primary focus:outline-none w-16" />
-                      <button onClick={() => {
-                        const c = aboutSettings.milestones.filter((_, i) => i !== idx); setAboutSettings(p => ({ ...p, milestones: c }));
-                      }} className="text-error"><Trash2 className="w-3 h-3" /></button>
-                    </div>
-                    <input type="text" value={m.title} onChange={(e) => {
-                      const c = [...aboutSettings.milestones]; c[idx].title = e.target.value; setAboutSettings(p => ({ ...p, milestones: c }));
-                    }} placeholder="Milestone Title" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
-                    <textarea value={m.description} onChange={(e) => {
-                      const c = [...aboutSettings.milestones]; c[idx].description = e.target.value; setAboutSettings(p => ({ ...p, milestones: c }));
-                    }} placeholder="Description text" rows={2} className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded resize-none" />
-                  </div>
-                ))}
-
-                <button onClick={() => {
-                  setAboutSettings(p => ({ ...p, milestones: [...p.milestones, { year: '2026', title: 'New milestone', description: 'Enter description text here...' }] }));
-                }} className="w-full py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg text-center hover:bg-primary-container/10">Add Milestone Card</button>
-              </div>
-            )}
-
-            {/* ABOUT ARTISANS PROPERTIES */}
-            {selectedSection === 'about-artisans' && (
-              <div className="space-y-4">
-                <span className="font-bold text-xs text-primary block uppercase">Team & Artisans Configuration</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Artisans Title</label>
-                  <input type="text" value={aboutSettings.artisansTitle} onChange={(e) => setAboutSettings(p => ({ ...p, artisansTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded mt-1 bg-white" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Description Subtitle</label>
-                  <textarea value={aboutSettings.artisansSubtitle} onChange={(e) => setAboutSettings(p => ({ ...p, artisansSubtitle: e.target.value }))} rows={3} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded mt-1 bg-white resize-none" />
-                </div>
-
-                {aboutSettings.artisans.map((artisan, index) => (
-                  <div key={artisan._key || index} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-[10px] text-black">Member {index + 1}</span>
-                      <button onClick={() => {
-                        const c = aboutSettings.artisans.filter((_, i) => i !== index); setAboutSettings(p => ({ ...p, artisans: c }));
-                      }} className="text-error"><Trash2 className="w-3 h-3" /></button>
-                    </div>
-                    <div className="flex gap-2 items-center">
-                      <div className="w-10 h-12 relative rounded border border-[#E1E3E5] bg-surface-container">
-                        {artisan.imageUrl && <Image src={artisan.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                      </div>
-                      <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
-                        Change Photo
-                        <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'about-artisan', index)} className="hidden" />
-                      </label>
-                    </div>
-                    <input type="text" value={artisan.name} onChange={(e) => {
-                      const c = [...aboutSettings.artisans]; c[index].name = e.target.value; setAboutSettings(p => ({ ...p, artisans: c }));
-                    }} placeholder="Artisan Name" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
-                    <input type="text" value={artisan.role} onChange={(e) => {
-                      const c = [...aboutSettings.artisans]; c[index].role = e.target.value; setAboutSettings(p => ({ ...p, artisans: c }));
-                    }} placeholder="Artisan Role" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
-                  </div>
-                ))}
-
-                <label className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
-                  <Plus className="w-3.5 h-3.5" /> Upload Portrait
-                  <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-artisan', 'new')} className="hidden" />
-                </label>
-                {newArtisan.imageUrl && (
-                  <button onClick={() => {
-                    setAboutSettings(p => ({ ...p, artisans: [...p.artisans, { ...newArtisan, name: 'Team Member', role: 'Role Details', _key: Math.random().toString(36).substring(2, 9) }] }));
-                    setNewArtisan({ imageAssetRef: '', imageUrl: '', name: '', role: '' });
-                  }} className="w-full py-1 bg-primary text-white text-[10px] font-bold rounded">Add Portrait Member</button>
-                )}
-              </div>
-            )}
-
-            {/* ABOUT ATELIER PROPERTIES */}
-            {selectedSection === 'about-atelier' && (
-              <div className="space-y-3">
-                <span className="font-bold text-xs text-primary block uppercase">Atelier Details</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Atelier Title</label>
-                  <input type="text" value={aboutSettings.atelierTitle} onChange={(e) => setAboutSettings(p => ({ ...p, atelierTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Atelier Location/City</label>
-                  <input type="text" value={aboutSettings.atelierCity} onChange={(e) => setAboutSettings(p => ({ ...p, atelierCity: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Address Details</label>
-                  <textarea value={aboutSettings.atelierAddress} onChange={(e) => setAboutSettings(p => ({ ...p, atelierAddress: e.target.value }))} rows={3} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Flagship Description</label>
-                  <textarea value={aboutSettings.atelierDescription} onChange={(e) => setAboutSettings(p => ({ ...p, atelierDescription: e.target.value }))} rows={4} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
-                </div>
-              </div>
-            )}
-
-            {/* CONTACT HERO PROPERTIES */}
-            {selectedSection === 'contact-hero' && (
-              <div className="space-y-3">
-                <span className="font-bold text-xs text-primary block uppercase">Hero Banner properties</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Main Title</label>
-                  <input type="text" value={contactSettings.heroTitle} onChange={(e) => setContactSettings(p => ({ ...p, heroTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Subtitle Header</label>
-                  <input type="text" value={contactSettings.heroSubtitle} onChange={(e) => setContactSettings(p => ({ ...p, heroSubtitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Intro Description</label>
-                  <textarea value={contactSettings.heroDescription} onChange={(e) => setContactSettings(p => ({ ...p, heroDescription: e.target.value }))} rows={4} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant font-body-sm block mb-1">Background Image</label>
-                  <label className="w-full flex items-center justify-center py-2 border border-dashed border-[#E1E3E5] rounded hover:bg-surface-container cursor-pointer font-bold">
-                    Upload
-                    <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'contact-hero', 'hero')} className="hidden" />
-                  </label>
-                </div>
-              </div>
-            )}
-
-            {/* CONTACT FORM PROPERTIES */}
-            {selectedSection === 'contact-form' && (
-              <div className="space-y-3">
-                <span className="font-bold text-xs text-primary block uppercase">Inquiry Form setup</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Form Title</label>
-                  <input type="text" value={contactSettings.formTitle} onChange={(e) => setContactSettings(p => ({ ...p, formTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-              </div>
-            )}
-
-            {/* CONTACT SERVICES PROPERTIES */}
-            {selectedSection === 'contact-services' && (
-              <div className="space-y-3">
-                <span className="font-bold text-xs text-primary block uppercase">Client Service contacts</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Box Heading Title</label>
-                  <input type="text" value={contactSettings.servicesTitle} onChange={(e) => setContactSettings(p => ({ ...p, servicesTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Phone Number</label>
-                  <input type="text" value={contactSettings.phone} onChange={(e) => setContactSettings(p => ({ ...p, phone: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Email Address</label>
-                  <input type="text" value={contactSettings.email} onChange={(e) => setContactSettings(p => ({ ...p, email: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">WhatsApp Subtitle text</label>
-                  <input type="text" value={contactSettings.whatsapp} onChange={(e) => setContactSettings(p => ({ ...p, whatsapp: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-              </div>
-            )}
-
-            {/* CONTACT OUTLETS PROPERTIES */}
-            {selectedSection === 'contact-outlets' && (
-              <div className="space-y-4">
-                <span className="font-bold text-xs text-primary block uppercase">Boutiques & Outlets list</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">Section Title</label>
-                  <input type="text" value={contactSettings.outletsTitle} onChange={(e) => setContactSettings(p => ({ ...p, outletsTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-
-                {contactSettings.boutiques.map((boutique, index) => (
-                  <div key={boutique._key || index} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-primary">{boutique.city || `Outlet ${index + 1}`}</span>
-                      <button onClick={() => {
-                        const c = contactSettings.boutiques.filter((_, i) => i !== index); setContactSettings(p => ({ ...p, boutiques: c }));
-                      }} className="text-error"><Trash2 className="w-3 h-3" /></button>
-                    </div>
-
-                    <div className="flex gap-2 items-center">
-                      <div className="w-10 h-10 relative rounded border border-[#E1E3E5] bg-surface-container">
-                        {boutique.imageUrl && <Image src={boutique.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                      </div>
-                      <label className="text-[10px] font-bold text-primary cursor-pointer hover:underline">
-                        Change Image
-                        <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'contact-boutique', index)} className="hidden" />
-                      </label>
-                    </div>
-                    <input type="text" value={boutique.city} onChange={(e) => {
-                      const c = [...contactSettings.boutiques]; c[index].city = e.target.value; setContactSettings(p => ({ ...p, boutiques: c }));
-                    }} placeholder="City Name" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
-                    <textarea value={boutique.address} onChange={(e) => {
-                      const c = [...contactSettings.boutiques]; c[index].address = e.target.value; setContactSettings(p => ({ ...p, boutiques: c }));
-                    }} placeholder="Address" rows={2} className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded resize-none" />
-                    <input type="text" value={boutique.phone} onChange={(e) => {
-                      const c = [...contactSettings.boutiques]; c[index].phone = e.target.value; setContactSettings(p => ({ ...p, boutiques: c }));
-                    }} placeholder="Phone" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
-                    <input type="text" value={boutique.hours} onChange={(e) => {
-                      const c = [...contactSettings.boutiques]; c[index].hours = e.target.value; setContactSettings(p => ({ ...p, boutiques: c }));
-                    }} placeholder="Operating Hours" className="w-full px-2 py-1 text-[10px] bg-white border border-[#E1E3E5] rounded" />
-                  </div>
-                ))}
-
-                <label className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#E1E3E5] text-[10px] font-bold text-primary rounded-lg hover:bg-primary-container/10 cursor-pointer">
-                  <Plus className="w-3.5 h-3.5" /> Upload Outlet Image
-                  <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-boutique', 'new')} className="hidden" />
-                </label>
-                {newBoutique.imageUrl && (
-                  <button onClick={() => {
-                    setContactSettings(p => ({ ...p, boutiques: [...p.boutiques, { ...newBoutique, city: 'Boutique Outlet', address: 'Boutique Address', phone: '+92', hours: '11:00 AM - 9:00 PM', _key: Math.random().toString(36).substring(2, 9) }] }));
-                    setNewBoutique({ imageAssetRef: '', imageUrl: '', city: '', address: '', phone: '', hours: '' });
-                  }} className="w-full py-1 bg-primary text-white text-[10px] font-bold rounded">Add Boutique Outlet</button>
-                )}
-              </div>
-            )}
-
-            {/* CONTACT CONSULTATIONS PROPERTIES */}
-            {selectedSection === 'contact-consultations' && (
-              <div className="space-y-3">
-                <span className="font-bold text-xs text-primary block uppercase">Consultations properties</span>
-                <div>
-                  <label className="font-bold text-on-surface-variant">CTA Title</label>
-                  <input type="text" value={contactSettings.consultationsTitle} onChange={(e) => setContactSettings(p => ({ ...p, consultationsTitle: e.target.value }))} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1" />
-                </div>
-                <div>
-                  <label className="font-bold text-on-surface-variant">CTA Description Text</label>
-                  <textarea value={contactSettings.consultationsDescription} onChange={(e) => setContactSettings(p => ({ ...p, consultationsDescription: e.target.value }))} rows={5} className="w-full px-2.5 py-1.5 border border-[#E1E3E5] rounded bg-white mt-1 resize-none" />
-                </div>
-              </div>
-            )}
-
           </div>
         </div>
 
