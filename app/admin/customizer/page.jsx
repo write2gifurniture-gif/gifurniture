@@ -1,4 +1,4 @@
-// app/customizer/page.jsx
+// app/admin/customizer/page.jsx
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -31,7 +31,7 @@ import {
   ChevronLeft,
   Settings
 } from 'lucide-react';
-import Button from '../_components/Admin/Button';
+import Button from '../../../_components/Admin/Button';
 
 // Default static fallbacks for Home Page
 const DEFAULT_BEST_CATEGORIES = [
@@ -448,7 +448,6 @@ const PageCustomizer = () => {
   };
 
   // Safe Variable Resolving for Previews
-  // About Page settings extraction
   const showHeroAbout = aboutSettings.showHero ?? true;
   const heroTitleAbout = aboutSettings.heroTitle || 'The Art of \nTimeless Heritage';
   const heroSubtitleAbout = aboutSettings.heroSubtitle || 'Established 1994';
@@ -547,10 +546,8 @@ const PageCustomizer = () => {
       {/* Workspace */}
       <div className="flex flex-1 overflow-hidden">
         
-        {/* SINGLE SWAPPING SIDEBAR (WIDTH: 320px) */}
+        {/* SINGLE SWAPPING SIDEBAR */}
         <div className="w-80 border-r border-[#E1E3E5] bg-white flex flex-col shrink-0 select-none overflow-y-auto no-scrollbar">
-          
-          {/* STATE A: Show structural tree of sections if nothing is selected */}
           {!selectedSection ? (
             <>
               <div className="px-4 py-3 border-b border-[#E1E3E5] bg-[#FCFDFD] flex items-center justify-between">
@@ -582,9 +579,7 @@ const PageCustomizer = () => {
               </div>
             </>
           ) : (
-            /* STATE B: Show properties editor with a BACK button */
             <div className="p-4 space-y-4 text-xs flex-grow flex flex-col">
-              
               <button 
                 onClick={() => setSelectedSection(null)} 
                 className="flex items-center gap-1 text-[11px] font-bold text-primary hover:underline transition-all mb-2 cursor-pointer self-start"
@@ -599,8 +594,6 @@ const PageCustomizer = () => {
               </div>
 
               <div className="flex-1 space-y-4">
-                
-                {/* 1. Hero Banners Form */}
                 {selectedSection === 'hero' && (
                   <div className="space-y-4">
                     {homeBanners.map((banner, index) => (
@@ -629,23 +622,16 @@ const PageCustomizer = () => {
                       <Plus className="w-3.5 h-3.5" /> Upload & Add Banner
                       <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-banner', 'new')} className="hidden" />
                     </label>
-                    {newBanner.imageUrl && (
-                      <button onClick={() => {
-                        setHomeBanners(p => [...p, { ...newBanner, _key: Math.random().toString(36).substring(2, 9) }]);
-                        setNewBanner({ imageAssetRef: '', imageUrl: '', href: '/collection/new-arrivals', tag: '', title: '', description: '', alt: '' });
-                      }} className="w-full py-1 bg-primary text-white rounded text-[10px] font-bold">Add Uploaded Slide</button>
-                    )}
                   </div>
                 )}
 
-                {/* 2. Best Collections Form */}
                 {selectedSection === 'best' && (
                   <div className="space-y-4">
                     {homeBest.map((item, index) => (
                       <div key={item._key} className="p-3 bg-surface-container-low border border-[#E1E3E5] rounded-lg space-y-2">
                         <div className="flex justify-between items-center">
                           <input type="text" value={item.title} onChange={(e) => { const c = [...homeBest]; c[index].title = e.target.value; setHomeBest(c); }} className="font-bold border-b border-transparent focus:border-primary focus:outline-none text-[11px] bg-transparent" />
-                          <button onClick={() => setHomeBest(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3 h-3" /></button>
+                          <button onClick={() => setHomeBest(p => p.filter((_, i) => i !== index))} className="text-error"><Trash2 className="w-3.5 h-3.5" /></button>
                         </div>
                         <div className="flex gap-2 items-center">
                           <div className="w-10 h-12 relative rounded border border-[#E1E3E5] bg-surface-container">
@@ -663,16 +649,9 @@ const PageCustomizer = () => {
                       <Plus className="w-3.5 h-3.5" /> Upload Card Image
                       <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-best', 'new')} className="hidden" />
                     </label>
-                    {newBestCard.imageUrl && (
-                      <button onClick={() => {
-                        setHomeBest(p => [...p, { ...newBestCard, title: 'New Collection', _key: Math.random().toString(36).substring(2, 9) }]);
-                        setNewBestCard({ imageAssetRef: '', imageUrl: '', title: '', href: '/collection/new-arrivals' });
-                      }} className="w-full py-1 bg-primary text-white text-[10px] font-bold rounded">Add Collection Card</button>
-                    )}
                   </div>
                 )}
 
-                {/* 3. Popular Categories Form */}
                 {selectedSection === 'popular' && (
                   <div className="space-y-4">
                     {homePopular.map((item, index) => (
@@ -697,16 +676,9 @@ const PageCustomizer = () => {
                       <Plus className="w-3.5 h-3.5" /> Upload Circle Image
                       <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, 'new-popular', 'new')} className="hidden" />
                     </label>
-                    {newPopularCard.imageUrl && (
-                      <button onClick={() => {
-                        setHomePopular(p => [...p, { ...newPopularCard, name: 'New Category', _key: Math.random().toString(36).substring(2, 9) }]);
-                        setNewPopularCard({ imageAssetRef: '', imageUrl: '', name: '', link: '/collection/new-arrivals' });
-                      }} className="w-full py-1 bg-primary text-white text-[10px] font-bold rounded font-body-sm">Add Circle Card</button>
-                    )}
                   </div>
                 )}
 
-                {/* 4. Showcase Sections Form */}
                 {selectedSection === 'sections' && (
                   <div className="space-y-4">
                     {homeSections.map((sec, index) => (
@@ -737,7 +709,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 5. About Hero Form */}
                 {selectedSection === 'about-hero' && (
                   <div className="space-y-3">
                     <div>
@@ -763,7 +734,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 6. About Heritage Form */}
                 {selectedSection === 'about-heritage' && (
                   <div className="space-y-3">
                     <div>
@@ -793,7 +763,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 7. About Journey Form */}
                 {selectedSection === 'about-journey' && (
                   <div className="space-y-4">
                     {aboutSettings.milestones.map((m, idx) => (
@@ -820,7 +789,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 8. About Artisans Form */}
                 {selectedSection === 'about-artisans' && (
                   <div className="space-y-4">
                     <div>
@@ -863,7 +831,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 9. About Atelier Form */}
                 {selectedSection === 'about-atelier' && (
                   <div className="space-y-3">
                     <div>
@@ -885,7 +852,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 10. Contact Hero Form */}
                 {selectedSection === 'contact-hero' && (
                   <div className="space-y-3">
                     <div>
@@ -910,7 +876,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 11. Contact Form Form */}
                 {selectedSection === 'contact-form' && (
                   <div className="space-y-3">
                     <div>
@@ -920,7 +885,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 12. Contact Services Form */}
                 {selectedSection === 'contact-services' && (
                   <div className="space-y-3">
                     <div>
@@ -942,7 +906,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 13. Contact Outlets Form */}
                 {selectedSection === 'contact-outlets' && (
                   <div className="space-y-4">
                     <div>
@@ -987,7 +950,6 @@ const PageCustomizer = () => {
                   </div>
                 )}
 
-                {/* 14. Contact Consultations Form */}
                 {selectedSection === 'contact-consultations' && (
                   <div className="space-y-3">
                     <div>
@@ -1000,13 +962,12 @@ const PageCustomizer = () => {
                     </div>
                   </div>
                 )}
-
               </div>
             </div>
           )}
         </div>
 
-        {/* WEB PREVIEW PANEL (CENTER/FLEX-1) — NOW OCCUPIES ALL REMAINING SPACE */}
+        {/* WEB PREVIEW PANEL (CENTER/FLEX-1) */}
         <div className="flex-1 bg-[#F0F2F5] p-5 overflow-y-auto flex justify-center items-start no-scrollbar">
           <div className={`w-full bg-white rounded-xl shadow-lg border border-[#E1E3E5] overflow-hidden flex flex-col min-h-[500px] transition-all duration-300 ${previewDevice === 'mobile' ? 'max-w-[360px]' : 'max-w-5xl'}`}>
             {/* Mock address bar */}

@@ -1,8 +1,8 @@
-// app/customizer/layout.jsx
+// app/admin/customizer/layout.jsx
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import jwt from 'jsonwebtoken';
-import '../globals.css';
+import '../../../globals.css';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-this-in-production';
 
