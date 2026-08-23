@@ -338,13 +338,13 @@ const PageCustomizer = () => {
         heritageImage2: aboutSettings.heritageImage2Ref ? { _type: 'image', asset: { _type: 'reference', _ref: aboutSettings.heritageImage2Ref } } : undefined,
 
         showJourney: aboutSettings.showJourney,
-        milestones: aboutSettings.milestones.map(m => ({ _type: 'object', year: m.year, title: m.title, description: m.description })),
+        milestones: aboutSettings.milestones.map(m => ({ _type: 'milestone', year: m.year, title: m.title, description: m.description })),
 
         showArtisans: aboutSettings.showArtisans,
         artisansTitle: aboutSettings.artisansTitle,
         artisansSubtitle: aboutSettings.artisansSubtitle,
         artisans: aboutSettings.artisans.map(a => ({
-          _type: 'object',
+          _type: 'artisan',
           _key: a._key,
           name: a.name,
           role: a.role,
@@ -378,7 +378,7 @@ const PageCustomizer = () => {
         showOutlets: contactSettings.showOutlets,
         outletsTitle: contactSettings.outletsTitle,
         boutiques: contactSettings.boutiques.map(b => ({
-          _type: 'object',
+          _type: 'boutique',
           _key: b._key,
           city: b.city,
           address: b.address,
