@@ -29,6 +29,7 @@ import {
   Star,
   Check,
   ChevronLeft,
+  ChevronRight,
   Settings
 } from 'lucide-react';
 import Button from '../../_components/Admin/Button';
