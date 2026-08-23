@@ -31,7 +31,7 @@ import {
   ChevronLeft,
   Settings
 } from 'lucide-react';
-import Button from '../../../_components/Admin/Button';
+import Button from '../../_components/Admin/Button';
 
 // Default static fallbacks for Home Page
 const DEFAULT_BEST_CATEGORIES = [
