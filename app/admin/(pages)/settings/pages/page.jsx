@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 export default function PagesSettingsRedirect() {
   const router = useRouter();
   useEffect(() => {
-    router.replace('/customizer');
+    router.replace('/admin/customizer');
   }, [router]);
 
   return (

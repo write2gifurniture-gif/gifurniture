@@ -111,7 +111,10 @@ const PageCustomizer = () => {
   const [newBanner, setNewBanner] = useState({ imageAssetRef: '', imageUrl: '', href: '/collection/new-arrivals', tag: '', title: '', description: '', alt: '' });
   const [newBestCard, setNewBestCard] = useState({ imageAssetRef: '', imageUrl: '', title: '', href: '/collection/new-arrivals' });
   const [newPopularCard, setNewPopularCard] = useState({ imageAssetRef: '', imageUrl: '', name: '', link: '/collection/new-arrivals' });
-  
+
+  const iframeRef = useRef(null);
+  const [iframeKey, setIframeKey] = useState(0);
+
   // Load Settings
   useEffect(() => {
     const loadSettings = async () => {
@@ -404,6 +407,8 @@ const PageCustomizer = () => {
       const result = await res.json();
       if (result.success) {
         setSaveStatus('saved');
+        // Refresh the live iframe preview after save
+        setIframeKey(k => k + 1);
         setTimeout(() => setSaveStatus('idle'), 3000);
       } else {
         setSaveStatus('error');
@@ -448,65 +453,8 @@ const PageCustomizer = () => {
     ]
   };
 
-  // Safe Variable Resolving for Previews
-  const showHeroAbout = aboutSettings.showHero ?? true;
-  const heroTitleAbout = aboutSettings.heroTitle || 'The Art of \nTimeless Heritage';
-  const heroSubtitleAbout = aboutSettings.heroSubtitle || 'Established 1994';
-  const heroImageAbout = aboutSettings.heroImageUrl || '/about.JPG';
-
-  const showHeritageAbout = aboutSettings.showHeritage ?? true;
-  const heritageTitleAbout = aboutSettings.heritageTitle || 'Our Heritage';
-  const heritageTextAbout = aboutSettings.heritageText || 'Our history is rooted in craftsmanship...';
-  const heritageImage1About = aboutSettings.heritageImage1Url || '/about.JPG';
-  const heritageImage2About = aboutSettings.heritageImage2Url || '/about.JPG';
-
-  const showJourneyAbout = aboutSettings.showJourney ?? true;
-  const milestonesAbout = aboutSettings.milestones?.length > 0 ? aboutSettings.milestones : DEFAULT_MILESTONES;
-
-  const showArtisansAbout = aboutSettings.showArtisans ?? true;
-  const artisansTitleAbout = aboutSettings.artisansTitle || 'The Custodians of Craftsmanship';
-  const artisansSubtitleAbout = aboutSettings.artisansSubtitle || 'Our commitment to excellence...';
-  const artisansAbout = aboutSettings.artisans?.length > 0 ? aboutSettings.artisans.map(a => ({
-    name: a.name || '',
-    role: a.role || '',
-    image: a.imageUrl || 'https://lh3.googleusercontent.com/aida-public/'
-  })) : DEFAULT_ARTISANS;
-
-  const showAtelierAbout = aboutSettings.showAtelier ?? true;
-  const atelierTitleAbout = aboutSettings.atelierTitle || 'Our Flagship Atelier';
-  const atelierCityAbout = aboutSettings.atelierCity || 'Lahore, Pakistan';
-  const atelierAddressAbout = aboutSettings.atelierAddress || 'House No. 596‑E\nAskari X\nLahore, 54000';
-  const atelierDescriptionAbout = aboutSettings.atelierDescription || 'The principal residence...';
-
-  // Contact Page settings extraction
-  const showHeroContact = contactSettings.showHero ?? true;
-  const heroTitleContact = contactSettings.heroTitle || 'Contact';
-  const heroSubtitleContact = contactSettings.heroSubtitle || 'Connect With Our Brand';
-  const heroDescriptionContact = contactSettings.heroDescription || 'Concierge team at your disposal.';
-  const heroImageContact = contactSettings.heroImageUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuAfIKML1OXLUbGAoT3U5zg0Z2JDj4quhg7kkAXcTd9n4F1X_zFhKgcMn1dZhW6didVodIIOHeCTpww7l3SYgaOiuaTiq2sfxjolVidc2IalqujahETGX6nFrP1-xssgtfmSS2DbBXdJ1kJR59hRyqu024QRoUMPXxv4zeSCNBX_VbeO6BHfQgafFSwcr-oRZO12ThyrkTx8pqvB3Ri66y_YzzrB6cM30ujmTOTz9jL144ppr7Cq8aau3WFZrtYcafjYfq8ZkLldA3bK';
-
-  const showFormContact = contactSettings.showForm ?? true;
-  const formTitleContact = contactSettings.formTitle || 'Contact Us';
-
-  const showServicesContact = contactSettings.showServices ?? true;
-  const servicesTitleContact = contactSettings.servicesTitle || 'Client Services';
-  const phoneValContact = contactSettings.phone || '+92 344 3413824';
-  const emailValContact = contactSettings.email || 'nazishapparels@gmail.com';
-  const whatsappValContact = contactSettings.whatsapp || 'Instant assistance';
-
-  const showOutletsContact = contactSettings.showOutlets ?? true;
-  const outletsTitleContact = contactSettings.outletsTitle || 'Our Outlets';
-  const boutiquesContact = contactSettings.boutiques?.length > 0 ? contactSettings.boutiques.map(b => ({
-    city: b.city || '',
-    address: b.address || '',
-    phone: b.phone || '',
-    hours: b.hours || '',
-    image: b.imageUrl || 'https://lh3.googleusercontent.com/aida-public/'
-  })) : DEFAULT_BOUTIQUES;
-
-  const showConsultationsContact = contactSettings.showConsultations ?? true;
-  const consultationsTitleContact = contactSettings.consultationsTitle || 'Private Consultations';
-  const consultationsDescriptionContact = contactSettings.consultationsDescription || 'Envisioning a bespoke ensemble...';
+  // Preview iframe URL
+  const previewPath = currentPage === 'home' ? '/' : `/${currentPage}`;
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-[#F6FAFE] text-on-surface font-sans">
@@ -968,250 +916,36 @@ const PageCustomizer = () => {
           )}
         </div>
 
-        {/* WEB PREVIEW PANEL (CENTER/FLEX-1) */}
-        <div className="flex-1 bg-[#F0F2F5] p-5 overflow-y-auto flex justify-center items-start no-scrollbar">
-          <div className={`w-full bg-white rounded-xl shadow-lg border border-[#E1E3E5] overflow-hidden flex flex-col min-h-[500px] transition-all duration-300 ${previewDevice === 'mobile' ? 'max-w-[360px]' : 'max-w-5xl'}`}>
-            {/* Mock address bar */}
+        {/* LIVE IFRAME PREVIEW PANEL */}
+        <div className="flex-1 bg-[#F0F2F5] p-5 overflow-hidden flex justify-center items-start">
+          <div className={`w-full bg-white rounded-xl shadow-lg border border-[#E1E3E5] overflow-hidden flex flex-col transition-all duration-300 ${previewDevice === 'mobile' ? 'max-w-[375px]' : 'max-w-full'}`} style={{ height: 'calc(100vh - 96px)' }}>
+            {/* Browser chrome bar */}
             <div className="h-9 bg-white border-b border-[#E1E3E5] px-3 flex items-center justify-between select-none shrink-0">
-              <div className="flex gap-1">
+              <div className="flex gap-1.5">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
                 <div className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
                 <div className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
               </div>
               <div className="bg-[#F1F3F5] text-[9px] text-on-surface-variant/75 px-8 py-1 rounded-md border border-[#E1E3E5] truncate font-mono">
-                {`https://yourstore.com/${currentPage === 'home' ? '' : currentPage}`}
+                {`gifurniture.store${previewPath}`}
               </div>
-              <div className="w-10" />
+              <button
+                onClick={() => setIframeKey(k => k + 1)}
+                className="text-[9px] text-primary font-bold hover:underline"
+                title="Refresh preview"
+              >
+                ↻
+              </button>
             </div>
 
-            {/* Mock Viewport */}
-            <div className="flex-grow overflow-y-auto max-h-[560px] bg-white no-scrollbar">
-              
-              {/* HOME VIEWPORT */}
-              {currentPage === 'home' && (
-                <div className="text-xs">
-                  {/* Hero carousel */}
-                  <div className={`relative aspect-[2.4/1] w-full bg-[#f6f4ef] overflow-hidden flex items-center justify-center border-b border-[#E1E3E5] cursor-pointer ${selectedSection === 'hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('hero')}>
-                    {homeBanners.length > 0 && homeBanners[0].imageUrl ? (
-                      <>
-                        <Image src={homeBanners[0].imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />
-                        <div className="absolute inset-0 bg-black/35 flex flex-col justify-center px-8 text-white">
-                          <span className="text-[9px] tracking-wider uppercase">{homeBanners[0].tag}</span>
-                          <h2 className="text-xl font-bold font-serif leading-tight mt-0.5">{homeBanners[0].title}</h2>
-                          <p className="text-[8px] mt-0.5 opacity-90 max-w-xs">{homeBanners[0].description}</p>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="text-on-surface-variant/40 flex flex-col items-center"><ImageIcon className="w-6 h-6 mb-1" /><span>Hero Slideshow Mock</span></div>
-                    )}
-                  </div>
-
-                  {/* Best Categories */}
-                  <div className={`p-6 space-y-3 cursor-pointer ${selectedSection === 'best' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('best')}>
-                    <h3 className="font-bold text-sm text-black">Best Collections</h3>
-                    <div className="grid grid-cols-4 gap-4">
-                      {(homeBest.length > 0 ? homeBest : DEFAULT_BEST_CATEGORIES).slice(0, 4).map((item, i) => (
-                        <div key={i} className="aspect-[0.75] relative bg-surface-container rounded-lg overflow-hidden border border-[#E1E3E5]">
-                          {item.imageUrl && <Image src={item.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                          <div className="absolute inset-0 bg-black/40 flex items-end p-3 text-white">
-                            <span className="font-bold text-[10px]">{item.title || 'Category'}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Popular Categories */}
-                  <div className={`p-6 space-y-3 border-t border-[#E1E3E5]/50 cursor-pointer ${selectedSection === 'popular' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('popular')}>
-                    <h3 className="font-bold text-sm text-black">Popular Categories</h3>
-                    <div className="flex gap-4 overflow-x-auto pb-1 no-scrollbar">
-                      {(homePopular.length > 0 ? homePopular : DEFAULT_POPULAR_CATEGORIES).map((item, i) => (
-                        <div key={i} className="flex flex-col items-center shrink-0">
-                          <div className="w-14 h-14 rounded-full relative overflow-hidden bg-surface-container border border-secondary/20">
-                            {item.imageUrl && <Image src={item.imageUrl} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                          </div>
-                          <span className="text-[9px] font-bold mt-1.5 uppercase tracking-wider text-primary">{item.name || 'Category'}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Product Showcase Sections */}
-                  {(homeSections.length > 0 ? homeSections : DEFAULT_PRODUCT_SECTIONS).map((sec, i) => (
-                    <div key={i} className={`p-6 border-t border-[#E1E3E5]/50 space-y-3 cursor-pointer ${selectedSection === 'sections' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('sections')}>
-                      <div>
-                        <h3 className="font-bold text-sm text-black">{sec.title}</h3>
-                        <p className="text-[9px] text-on-surface-variant/80 tracking-widest uppercase">Featured Styles</p>
-                      </div>
-                      <div className="grid grid-cols-4 gap-4">
-                        {[1, 2, 3, 4].map((_, j) => (
-                          <div key={j} className="bg-surface-container-low border border-[#E1E3E5] rounded-lg p-2.5 flex flex-col gap-2">
-                            <div className="aspect-[3/4] bg-surface-container-high relative rounded overflow-hidden">
-                              <div className="absolute inset-0 bg-black/5 flex items-center justify-center text-on-surface-variant/20 text-lg">👕</div>
-                            </div>
-                            <div className="space-y-0.5">
-                              <div className="font-bold text-[10px] text-black">Sample Product</div>
-                              <div className="text-[10px] text-secondary">PKR 4,500</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      {sec.showMoreButton && (
-                        <div className="flex justify-center pt-2">
-                          <button className="border border-primary text-primary px-4 py-1 text-[9px] uppercase tracking-wider">Show More</button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* ABOUT VIEWPORT */}
-              {currentPage === 'about' && (
-                <div className="text-xs">
-                  {showHeroAbout && (
-                    <div className={`relative h-60 w-full bg-black overflow-hidden flex items-center px-6 cursor-pointer ${selectedSection === 'about-hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('about-hero')}>
-                      <Image src={heroImageAbout} alt="" fill style={{ objectFit: 'cover' }} className="opacity-60" unoptimized />
-                      <div className="relative z-10 text-white max-w-sm">
-                        <span className="text-[9px] uppercase text-secondary tracking-widest block mb-2">{heroSubtitleAbout}</span>
-                        <h2 className="text-xl font-bold font-serif leading-tight whitespace-pre-line">{heroTitleAbout}</h2>
-                      </div>
-                    </div>
-                  )}
-
-                  {showHeritageAbout && (
-                    <div className={`p-6 bg-white space-y-4 cursor-pointer ${selectedSection === 'about-heritage' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-heritage')}>
-                      <h3 className="font-bold text-base text-black border-b border-[#E1E3E5] pb-2">{heritageTitleAbout}</h3>
-                      <p className="text-on-surface-variant text-[11px] leading-relaxed whitespace-pre-line">{heritageTextAbout}</p>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="aspect-[3/4] relative bg-surface-container rounded overflow-hidden">
-                          <Image src={heritageImage1About} alt="" fill style={{ objectFit: 'cover' }} unoptimized />
-                        </div>
-                        <div className="aspect-[3/4] relative bg-surface-container rounded overflow-hidden">
-                          <Image src={heritageImage2About} alt="" fill style={{ objectFit: 'cover' }} unoptimized />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {showJourneyAbout && (
-                    <div className={`p-6 bg-surface-container-lowest space-y-6 cursor-pointer ${selectedSection === 'about-journey' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-journey')}>
-                      <h3 className="font-bold text-base text-black text-center">The Journey</h3>
-                      <div className="space-y-4 max-w-md mx-auto">
-                        {milestonesAbout.map((milestone, idx) => (
-                          <div key={idx} className="flex gap-4 text-[10px]">
-                            <span className="font-bold text-secondary text-xs">{milestone.year}</span>
-                            <div>
-                              <h4 className="font-bold text-black">{milestone.title}</h4>
-                              <p className="text-on-surface-variant mt-0.5">{milestone.description}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {showArtisansAbout && (
-                    <div className={`p-6 bg-white space-y-6 cursor-pointer ${selectedSection === 'about-artisans' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('about-artisans')}>
-                      <div className="space-y-1">
-                        <h3 className="font-bold text-base text-black leading-tight whitespace-pre-line">{artisansTitleAbout}</h3>
-                        <p className="text-[10px] text-on-surface-variant/80">{artisansSubtitleAbout}</p>
-                      </div>
-                      <div className="grid grid-cols-3 gap-4">
-                        {artisansAbout.slice(0, 3).map((artisan, idx) => (
-                          <div key={idx} className="text-center">
-                            <div className="aspect-[3/4] relative bg-surface-container rounded overflow-hidden border border-[#E1E3E5]">
-                              {artisan.image && <Image src={artisan.image} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                            </div>
-                            <div className="font-bold text-[10px] mt-2 text-black truncate">{artisan.name}</div>
-                            <div className="text-[9px] text-on-surface-variant truncate">{artisan.role}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {showAtelierAbout && (
-                    <div className={`p-8 bg-primary text-on-primary text-center cursor-pointer ${selectedSection === 'about-atelier' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('about-atelier')}>
-                      <h3 className="font-bold text-base">{atelierTitleAbout}</h3>
-                      <div className="w-12 h-px bg-secondary mx-auto my-3" />
-                      <div className="bg-white/5 border border-white/10 rounded p-4 max-w-sm mx-auto text-[10px]">
-                        <h4 className="font-bold text-secondary-fixed mb-1">{atelierCityAbout}</h4>
-                        <p className="opacity-85 whitespace-pre-line">{atelierAddressAbout}</p>
-                        <p className="opacity-90 mt-2">{atelierDescriptionAbout}</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* CONTACT VIEWPORT */}
-              {currentPage === 'contact' && (
-                <div className="text-xs">
-                  {showHeroContact && (
-                    <div className={`relative h-48 w-full bg-black overflow-hidden flex items-center justify-center text-center px-6 cursor-pointer ${selectedSection === 'contact-hero' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-hero')}>
-                      <Image src={heroImageContact} alt="" fill style={{ objectFit: 'cover' }} className="opacity-60" unoptimized />
-                      <div className="relative z-10 text-white max-w-md">
-                        <span className="text-[9px] uppercase tracking-widest text-white/90 block mb-2">{heroSubtitleContact}</span>
-                        <h2 className="text-xl font-bold font-serif leading-tight">{heroTitleContact}</h2>
-                        <p className="text-[9px] mt-1 opacity-85 max-w-xs mx-auto">{heroDescriptionContact}</p>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="p-6 bg-white grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {showFormContact && (
-                      <div className={`p-4 border border-secondary/10 rounded space-y-4 cursor-pointer ${selectedSection === 'contact-form' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('contact-form')}>
-                        <h3 className="font-bold text-sm text-black">{formTitleContact}</h3>
-                        <div className="space-y-2">
-                          <input type="text" placeholder="Full Name" className="w-full bg-[#F8F9FA] border border-[#E1E3E5] px-2 py-1.5 rounded text-[9px]" disabled />
-                          <input type="email" placeholder="Email" className="w-full bg-[#F8F9FA] border border-[#E1E3E5] px-2 py-1.5 rounded text-[9px]" disabled />
-                          <textarea placeholder="Your Inquiry..." rows={2} className="w-full bg-[#F8F9FA] border border-[#E1E3E5] px-2 py-1.5 rounded text-[9px] resize-none" disabled />
-                        </div>
-                      </div>
-                    )}
-
-                    {showServicesContact && (
-                      <div className={`bg-secondary-container/10 p-4 border border-secondary/10 rounded space-y-4 cursor-pointer ${selectedSection === 'contact-services' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-services')}>
-                        <h3 className="font-bold text-sm text-black">{servicesTitleContact}</h3>
-                        <div className="space-y-3 text-[9px]">
-                          {phoneValContact && <div className="flex gap-2"><Phone className="w-3.5 h-3.5" /><div><span className="font-bold block">Call Us</span><span className="text-on-surface-variant">{phoneValContact}</span></div></div>}
-                          {emailValContact && <div className="flex gap-2"><Mail className="w-3.5 h-3.5" /><div><span className="font-bold block">Email</span><span className="text-on-surface-variant">{emailValContact}</span></div></div>}
-                          {whatsappValContact && <div className="flex gap-2"><MessageCircle className="w-3.5 h-3.5" /><div><span className="font-bold block">WhatsApp</span><span className="text-on-surface-variant">{whatsappValContact}</span></div></div>}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {showOutletsContact && (
-                    <div className={`p-6 bg-white border-t border-[#E1E3E5]/50 space-y-4 cursor-pointer ${selectedSection === 'contact-outlets' ? 'ring-2 ring-primary ring-inset bg-primary-container/5' : ''}`} onClick={() => setSelectedSection('contact-outlets')}>
-                      <h3 className="font-bold text-sm text-black border-b border-[#E1E3E5] pb-2">{outletsTitleContact}</h3>
-                      <div className="grid grid-cols-2 gap-4">
-                        {boutiquesContact.slice(0, 2).map((outlet, idx) => (
-                          <div key={idx} className="p-2 border border-[#E1E3E5] rounded-lg space-y-2">
-                            <div className="aspect-[4/3] bg-surface-container relative rounded overflow-hidden">
-                              {outlet.image && <Image src={outlet.image} alt="" fill style={{ objectFit: 'cover' }} unoptimized />}
-                            </div>
-                            <div className="space-y-1 text-[9px]">
-                              <div className="font-bold text-black">{outlet.city}</div>
-                              <div className="text-on-surface-variant line-clamp-1">{outlet.address}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {showConsultationsContact && (
-                    <div className={`p-8 bg-surface-container-lowest text-center border-t border-[#E1E3E5]/50 cursor-pointer ${selectedSection === 'contact-consultations' ? 'ring-2 ring-primary ring-inset' : ''}`} onClick={() => setSelectedSection('contact-consultations')}>
-                      <Star className="text-secondary mx-auto w-5 h-5 mb-2 animate-pulse" fill="currentColor" />
-                      <h3 className="font-bold text-xs text-black">{consultationsTitleContact}</h3>
-                      <p className="text-on-surface-variant text-[9px] max-w-sm mx-auto mt-1 leading-relaxed">{consultationsDescriptionContact}</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            {/* Live iframe */}
+            <iframe
+              key={iframeKey}
+              ref={iframeRef}
+              src={previewPath}
+              className="flex-1 w-full border-0"
+              title="Live Preview"
+            />
           </div>
         </div>
 
