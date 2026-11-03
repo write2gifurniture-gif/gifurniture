@@ -23,7 +23,7 @@ const DEFAULT_MILESTONES = [
     year: '2024',
     title: 'International Expansion',
     description:
-      'Presently, NazishApparels is recognized as a global luxury brand, serving patrons in more than twenty countries while remaining committed to the ethos of ‘Heritage in every thread’.',
+      'Presently, GIFurniture is recognized as a global luxury brand, serving patrons in more than twenty countries while remaining committed to the ethos of ‘Heritage in every thread’.',
   },
 ];
 
@@ -79,7 +79,7 @@ export default function AboutPage() {
   const atelierTitle = aboutSettings.atelierTitle || 'Our Flagship Atelier';
   const atelierCity = aboutSettings.atelierCity || 'Lahore, Pakistan';
   const atelierAddress = aboutSettings.atelierAddress || 'House No. 596‑E\nAskari X\nLahore, 54000';
-  const atelierDescription = aboutSettings.atelierDescription || 'The principal residence of NazishApparels, which now houses our private bridal suite and heritage archives. We invite you to experience the pinnacle of bespoke luxury.';
+  const atelierDescription = aboutSettings.atelierDescription || 'The principal residence of GIFurniture, which now houses our private bridal suite and heritage archives. We invite you to experience the pinnacle of bespoke luxury.';
 
   const [revealedElements, setRevealedElements] = useState(new Set());
   const revealRefs = useRef([]);
@@ -138,7 +138,7 @@ export default function AboutPage() {
         <header className="relative min-h-screen flex items-center">
           <div className="absolute inset-0 z-0">
             <Image
-              alt="NazishApparels Heritage"
+              alt="GIFurniture Heritage"
               className="object-cover"
               src={heroImage}
               fill

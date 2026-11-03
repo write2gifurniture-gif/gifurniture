@@ -16,10 +16,6 @@ import { getShowcaseProducts } from '@/lib/getShowcaseProducts';
 
 export const revalidate = 300;
 
-export const metadata = {
-    title: 'NazishApparels | Luxury Clothing & Accessories',
-    description: 'Discover handcrafted dresses, suits, and accessories from NazishApparels.',
-};
 
 export default async function Home() {
     const initialProducts = await getShowcaseProducts('new-arrivals');

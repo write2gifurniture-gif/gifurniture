@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import client from '@/lib/sanityClient';
 import { withTimestamps } from '@/lib/sanityHelpers';
 import { slugify } from '@/lib/slugify';
@@ -74,6 +75,8 @@ export async function POST(request) {
     }
 
     const menu = await client.create({ _type: 'menu', name: name.trim(), handle, position, items: [] });
+    // Purge cached storefront menus (header + sidebar) so the new assignment shows immediately.
+    revalidateTag('menus', { expire: 0 });
     return NextResponse.json({ success: true, menu: withTimestamps(menu) }, { status: 201 });
   } catch (error) {
     console.error('Error creating menu:', error);

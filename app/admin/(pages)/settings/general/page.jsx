@@ -96,6 +96,11 @@ const GeneralSettingsPage = () => {
   const [logoPreview, setLogoPreview] = useState('');
   const fileInputRef = useRef(null);
 
+  // faviconRef holds the Sanity image reference to persist; faviconPreview is a URL for display
+  const [faviconRef, setFaviconRef] = useState(null);
+  const [faviconPreview, setFaviconPreview] = useState('');
+  const faviconInputRef = useRef(null);
+
   // Load existing settings on mount
   useEffect(() => {
     const loadSettings = async () => {
@@ -112,6 +117,8 @@ const GeneralSettingsPage = () => {
           }));
           setLogoRef(s.logo || null);
           setLogoPreview(s.logoUrl || '');
+          setFaviconRef(s.favicon || null);
+          setFaviconPreview(s.faviconUrl || '');
         }
       } catch (error) {
         console.error('Error loading settings:', error);
@@ -184,6 +191,44 @@ const GeneralSettingsPage = () => {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const handleFaviconChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Favicon file size should be under 5MB');
+      return;
+    }
+
+    setUploadingLogo(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd, credentials: 'include' });
+      const data = await res.json();
+      if (data.success) {
+        setFaviconRef({
+          _type: 'image',
+          asset: { _type: 'reference', _ref: data.public_id },
+        });
+        setFaviconPreview(data.url);
+      } else {
+        alert('Favicon upload failed: ' + (data.message || 'unknown error'));
+      }
+    } catch (err) {
+      console.error('Favicon upload error:', err);
+      alert('Favicon upload error');
+    } finally {
+      setUploadingLogo(false);
+      if (faviconInputRef.current) faviconInputRef.current.value = '';
+    }
+  };
+
+  const removeFavicon = () => {
+    setFaviconRef(null);
+    setFaviconPreview('');
+    if (faviconInputRef.current) faviconInputRef.current.value = '';
+  };
+
   const handleSave = async () => {
     if (!validateForm()) return;
 
@@ -207,6 +252,7 @@ const GeneralSettingsPage = () => {
       zipCode: formData.zipCode,
       country: formData.country,
       logo: logoRef,
+      favicon: faviconRef,
       logoAlt: formData.logoAlt,
       typography: formData.typography,
       theme: formData.theme,
@@ -522,6 +568,48 @@ const GeneralSettingsPage = () => {
                     value={formData.logoAlt}
                     onChange={handleInputChange}
                   />
+                </div>
+
+                {/* Favicon */}
+                <div className="mt-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 border border-[#C9CCCF] rounded flex items-center justify-center overflow-hidden bg-surface-container-low">
+                      {faviconPreview ? (
+                        <img src={faviconPreview} alt="Favicon preview" className="max-h-full max-w-full object-contain" />
+                      ) : (
+                        <span className="text-on-surface-variant text-xs">No favicon</span>
+                      )}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/x-icon"
+                        ref={faviconInputRef}
+                        onChange={handleFaviconChange}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => faviconInputRef.current?.click()}
+                        disabled={uploadingLogo}
+                        className="px-4 py-2 text-body-md rounded bg-primary text-white hover:bg-primary/90 disabled:opacity-60 transition-colors"
+                      >
+                        {uploadingLogo ? 'Uploading…' : 'Upload favicon'}
+                      </button>
+                      {faviconPreview && (
+                        <button
+                          type="button"
+                          onClick={removeFavicon}
+                          className="px-4 py-2 text-body-md rounded border border-[#C9CCCF] text-on-surface-variant hover:bg-surface-container-high transition-colors"
+                        >
+                          Remove
+                        </button>
+                      )}
+                      <p className="text-body-sm text-on-surface-variant mt-1">
+                        PNG, JPG, WebP or ICO. Recommended 32×32px, under 5MB.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </SettingsCard>
 

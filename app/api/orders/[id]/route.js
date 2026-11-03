@@ -45,7 +45,7 @@ export async function PUT(request, { params }) {
           const { html, text } = buildOrderCancellationEmail({ order });
           sendEmail({
             to: recipient.toLowerCase(),
-            subject: `Your ${process.env.STORE_NAME || 'NazishApparels'} order ${order.orderId} has been cancelled`,
+            subject: `Your ${process.env.STORE_NAME || 'GIFurniture'} order ${order.orderId} has been cancelled`,
             html,
             text,
           });

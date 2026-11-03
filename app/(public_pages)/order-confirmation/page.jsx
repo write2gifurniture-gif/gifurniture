@@ -47,7 +47,7 @@ export default function OrderConfirmationPage() {
                 return `${index + 1}. *${item.title}*\n   Size: ${item.size || 'One Size'}\n   Color: ${item.color || 'Default'}\n   Qty: ${item.quantity}\n   Price: Rs. ${Number(item.price).toLocaleString()}\n   Link: ${productUrl}`;
             }).join('\n\n');
 
-            const message = `*New Order Placed on NazishApparels* 🛍️\n\n` +
+            const message = `*New Order Placed on GIFurniture* 🛍️\n\n` +
                 `*Order ID:* ${order.orderId}\n` +
                 `*Total Bill:* Rs. ${Number(order.total).toLocaleString()}\n\n` +
                 `*Client Details:*\n` +
@@ -75,7 +75,7 @@ export default function OrderConfirmationPage() {
                         </div>
 
                         <span className="font-label-md text-sm text-secondary uppercase tracking-[0.25em] block mb-4">
-                            NazishApparels
+                            GIFurniture
                         </span>
                         <h1 className="font-display-lg text-3xl md:text-5xl text-primary mb-4">
                             Thank You

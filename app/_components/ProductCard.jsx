@@ -91,7 +91,7 @@ export default function ProductCard({
         : null;
 
     // Display brand or fallback from type/title
-    const brandName = brand || type || "Nazish";
+    const brandName = brand || type || "GIFurniture";
 
     // Dynamic rating & review count per product from database
     const { avg: ratingVal, count: ratingCountStr } = getRatingData(reviewAvg, reviewCount);

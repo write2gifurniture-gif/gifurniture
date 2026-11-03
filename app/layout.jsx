@@ -4,45 +4,58 @@ import { CartProvider } from './store/cartContext';
 import { AuthProvider } from './store/authContext';
 import { NavMenuProvider } from './store/navMenuContext';
 import { FavoritesProvider } from './store/favoritesContext';
-import { getHeaderMenuItems } from '@/lib/getHeaderMenu';
+import { getHeaderMenuItems, getSidebarMenuItems } from '@/lib/getHeaderMenu';
 import { getSiteSettings } from '..//lib/getSiteSettings';
 import { SiteSettingsProvider } from './store/siteSettingsContext';
 import NextTopLoader from 'nextjs-toploader';
 
+// All three are variable fonts: omitting `weight` downloads one file per font
+// instead of one file per weight.
 const ebGaramond = EB_Garamond({
     subsets: ['latin'],
-    weight: ['400', '500', '600', '700', '800'],
     variable: '--font-eb-garamond',
     display: 'swap',
 });
 
 const manrope = Manrope({
     subsets: ['latin'],
-    weight: ['200', '300', '400', '500', '600', '700', '800'],
     variable: '--font-manrope',
     display: 'swap',
 });
 
 const jost = Jost({
     subsets: ['latin'],
-    weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
     variable: '--font-jost',
     display: 'swap',
+    preload: false, // only used by the admin panel, so don't preload it on storefront pages
 });
 
-// Revalidate periodically so header menu edits made in the admin panel
-// show up without requiring a full rebuild/redeploy.
-export const revalidate = 60;
+// Menus and site settings are purged on save via revalidateTag('menus', { expire: 0 }) /
+// revalidateTag('site-settings', { expire: 0 }), so this is only a safety-net refresh.
+export const revalidate = 300;
 
-export const metadata = {
-    title: 'NazishApparels | Heritage Meets Luxury',
-    description: 'Premium Eastern wear blending centuries-old traditions with modern silhouettes.',
-    keywords: 'lawn, chiffon, 3pc, eastern wear, luxury fashion, Pakistan',
-};
+// Title, description and favicon come from Settings → General in the admin panel,
+// so renaming the store there updates every browser tab title.
+export async function generateMetadata() {
+    const settings = await getSiteSettings();
+    const storeName = settings.storeName || 'GIFurniture';
+    return {
+        title: {
+            default: `${storeName} | Premium Furniture`,
+            template: `%s | ${storeName}`,
+        },
+        description: `Shop premium, handcrafted furniture from ${storeName}.`,
+        keywords: 'furniture, home decor, sofa, bed, dining, Pakistan',
+        ...(settings.faviconUrl && { icons: { icon: settings.faviconUrl } }),
+    };
+}
 
 export default async function RootLayout({ children }) {
-    const headerNavItems = await getHeaderMenuItems();
-    const settings = await getSiteSettings();
+    const [headerNavItems, sidebarNavItems, settings] = await Promise.all([
+        getHeaderMenuItems(),
+        getSidebarMenuItems(),
+        getSiteSettings(),
+    ]);
 
 
     return (
@@ -51,17 +64,13 @@ export default async function RootLayout({ children }) {
             className={`scroll-smooth ${ebGaramond.variable} ${manrope.variable} ${jost.variable}`}
             suppressHydrationWarning
         >
-            <head>
-
-
-            </head>
             <body className="bg-surface text-on-surface selection:bg-secondary-container selection:text-on-secondary-container">
                 <NextTopLoader color="#000000" showSpinner={false} height={3} />
                 <SiteSettingsProvider  settings={settings}>
                     <AuthProvider>
                         <CartProvider>
                             <FavoritesProvider>
-                                <NavMenuProvider items={headerNavItems}>
+                                <NavMenuProvider items={headerNavItems} sidebarItems={sidebarNavItems}>
                                     {children}
                                 </NavMenuProvider>
                             </FavoritesProvider>

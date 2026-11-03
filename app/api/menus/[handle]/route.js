@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import client from '@/lib/sanityClient';
 
 const MENU_PROJECTION = `{
@@ -55,6 +56,8 @@ export async function PUT(request, { params }) {
     if (items !== undefined) updateData.items = items;
 
     await client.patch(menu._id).set(updateData).commit();
+    // Purge cached storefront menus (header + sidebar) so edits show immediately.
+    revalidateTag('menus', { expire: 0 });
     const updated = await client.fetch(`*[_type == "menu" && _id == $id][0]${MENU_PROJECTION}`, { id: menu._id });
 
     return NextResponse.json({ success: true, menu: updated }, { status: 200 });
@@ -75,6 +78,7 @@ export async function DELETE(request, { params }) {
     }
 
     await client.delete(menu._id);
+    revalidateTag('menus', { expire: 0 });
 
     return NextResponse.json({ success: true, message: 'Menu deleted successfully' }, { status: 200 });
   } catch (error) {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { useNavMenu } from '../store/navMenuContext';
+import { useSidebarMenu } from '../store/navMenuContext';
 
 // ── Recursive sidebar item (supports nested children) ────────────────────────
 function SidebarItem({ item, depth = 0 }) {
@@ -62,14 +62,9 @@ function SidebarItem({ item, depth = 0 }) {
 
 // ── Main sidebar ──────────────────────────────────────────────────────────────
 export default function CategorySidebar() {
-    let navItems = [];
-    try {
-        // useNavMenu is safe here — NavMenuProvider wraps the whole app in layout.jsx
-        // eslint-disable-next-line react-hooks/rules-of-hooks
-        navItems = useNavMenu();
-    } catch {
-        navItems = [];
-    }
+    // Menu assigned to "Sidebar" in Admin → Settings → Menu (falls back to the
+    // header menu). NavMenuProvider wraps the whole app in layout.jsx.
+    const navItems = useSidebarMenu() || [];
 
     return (
         <nav className="bg-white min-h-full pt-4 py-2 text-sm font-sans sidebar-nav">

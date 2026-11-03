@@ -318,7 +318,7 @@ export async function POST(request) {
         });
         sendEmail({
           to: recipient.toLowerCase(),
-          subject: `Your ${process.env.STORE_NAME || 'NazishApparels'} order ${order.orderId} is confirmed`,
+          subject: `Your ${process.env.STORE_NAME || 'GIFurniture'} order ${order.orderId} is confirmed`,
           html,
           text,
         });

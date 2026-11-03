@@ -433,7 +433,7 @@ export default function Navbar() {
   const navItems = useNavMenu();
   const settings = useSiteSettings();
   const logoSrc = settings?.logoUrl || '/logo.webp';
-  const storeName = settings?.storeName || 'NazishApparels';
+  const storeName = settings?.storeName || 'GIFurniture';
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 

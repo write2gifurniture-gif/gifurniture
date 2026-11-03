@@ -89,7 +89,7 @@ export async function POST(request) {
       const { html, text } = buildWelcomeEmail({ firstName, email: emailLower });
       await sendEmail({
         to: emailLower,
-        subject: `Welcome to ${process.env.STORE_NAME || 'NazishApparels'}`,
+        subject: `Welcome to ${process.env.STORE_NAME || 'GIFurniture'}`,
         html,
         text,
       });

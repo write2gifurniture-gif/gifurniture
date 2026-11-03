@@ -32,7 +32,7 @@ export default function ContactPage() {
   const showHero = contactSettings.showHero ?? true;
   const heroTitle = contactSettings.heroTitle || 'Contact';
   const heroSubtitle = contactSettings.heroSubtitle || 'Connect With Our Brand';
-  const heroDescription = contactSettings.heroDescription || 'Discover the distinguished service synonymous with NazishApparels. From personalized style consultations to dedicated order support, our concierge team is at your disposal.';
+  const heroDescription = contactSettings.heroDescription || 'Discover the distinguished service synonymous with GIFurniture. From personalized style consultations to dedicated order support, our concierge team is at your disposal.';
   const heroImage = contactSettings.heroImageUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuAfIKML1OXLUbGAoT3U5zg0Z2JDj4quhg7kkAXcTd9n4F1X_zFhKgcMn1dZhW6didVodIIOHeCTpww7l3SYgaOiuaTiq2sfxjolVidc2IalqujahETGX6nFrP1-xssgtfmSS2DbBXdJ1kJR59hRyqu024QRoUMPXxv4zeSCNBX_VbeO6BHfQgafFSwcr-oRZO12ThyrkTx8pqvB3Ri66y_YzzrB6cM30ujmTOTz9jL144ppr7Cq8aau3WFZrtYcafjYfq8ZkLldA3bK';
 
   const showForm = contactSettings.showForm ?? true;
@@ -41,7 +41,7 @@ export default function ContactPage() {
   const showServices = contactSettings.showServices ?? true;
   const servicesTitle = contactSettings.servicesTitle || 'Client Services';
   const phoneVal = contactSettings.phone || '+92 344 3413824';
-  const emailVal = contactSettings.email || 'nazishapparels@gmail.com';
+  const emailVal = contactSettings.email || 'gifurniture@gmail.com';
   const whatsappVal = contactSettings.whatsapp || 'Instant assistance available';
 
   const showOutlets = contactSettings.showOutlets ?? true;
@@ -146,7 +146,7 @@ export default function ContactPage() {
         {showHero && (
           <header className="relative min-h-[60vh] md:min-h-[70vh] flex items-center justify-center">
             <Image
-              alt="NazishApparels Concierge"
+              alt="GIFurniture Concierge"
               className="object-cover"
               src={heroImage}
               fill

@@ -265,7 +265,7 @@ export default function ProductPageClient({ initialProduct }) {
         if (typeof window === 'undefined') return;
         const shareData = {
             title: product.title,
-            text: `Check out ${product.title} on Nazish Apparels`,
+            text: `Check out ${product.title} on GI Furniture`,
             url: window.location.href,
         };
         if (navigator.share) {

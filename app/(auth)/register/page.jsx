@@ -154,7 +154,7 @@ export default function RegisterPage() {
                                     Create Account
                                 </h1>
                                 <p className="font-body-md text-on-surface-variant">
-                                    Step into the world of NazishApparels.
+                                    Step into the world of GIFurniture.
                                 </p>
                             </header>
 

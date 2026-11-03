@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import Button from '../../../_components/Admin/Button';
 import Sidebar from '../../../_components/Admin/Sidebar';
 import Header from '../../../_components/Admin/Header';
-import { Eye, Edit2, Trash2, Search, Plus, Archive } from 'lucide-react';
+import { Eye, Edit2, Trash2, Search, Plus, Archive, Copy } from 'lucide-react';
 
 const PAGE_SIZE = 20;
 
@@ -36,6 +37,7 @@ const ProductsPage = () => {
   const searchTimer = useRef(null);
   // Track the current query so stale responses are discarded
   const queryKey = useRef('');
+  const router = useRouter();
 
   // ── Build URL params ──────────────────────────────────────────────────
   const buildParams = useCallback((currentOffset) => {
@@ -179,6 +181,19 @@ const ProductsPage = () => {
       if (data.success) {
         setSelectedIds([]); setSelectAll(false); loadInitial();
       } else alert('Failed: ' + data.message);
+    } catch (err) { alert('Error: ' + err.message); }
+  };
+
+  const handleDuplicate = async (id) => {
+    if (!confirm('Duplicate this product as a draft? The copy will be hidden until you publish it.')) return;
+    try {
+      const res = await fetch(`/api/products/${id}/duplicate`, { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        router.push(`/admin/products/edit/${data.product._id}`);
+      } else {
+        alert('Failed to duplicate: ' + (data.message || data.error));
+      }
     } catch (err) { alert('Error: ' + err.message); }
   };
 
@@ -340,6 +355,9 @@ const ProductsPage = () => {
                           <Link href={`/admin/products/edit/${product._id}`} className="p-2 text-on-surface-variant hover:text-primary transition-colors">
                             <Edit2 size={16} />
                           </Link>
+                          <button onClick={() => handleDuplicate(product._id)} className="p-2 text-on-surface-variant hover:text-primary transition-colors" title="Duplicate as draft">
+                            <Copy size={16} />
+                          </button>
                           <button onClick={() => handleDelete(product._id)} className="p-2 text-on-surface-variant hover:text-error transition-colors">
                             <Trash2 size={16} />
                           </button>

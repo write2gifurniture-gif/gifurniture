@@ -40,6 +40,13 @@ export const siteSettings = defineType({
       options: { hotspot: true },
       fields: [{ name: 'alt', title: 'Alt text', type: 'string' }],
     }),
+    defineField({
+      name: 'favicon',
+      title: 'Favicon',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Site icon shown in the browser tab. Recommended square (e.g. 32×32 or 180×180), under 5MB.',
+    }),
     defineField({ name: 'logoAlt', title: 'Logo alt text (plaintext fallback)', type: 'string' }),
     defineField({
       name: 'typography',

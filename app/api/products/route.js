@@ -110,7 +110,7 @@ export async function POST(request) {
 
     const created = await client.create({ _type: 'product', ...body });
     // Purge ISR cache so the new product appears immediately on the storefront.
-    revalidateTag('products');
+    revalidateTag('products', { expire: 0 });
     return NextResponse.json({ success: true, product: withTimestamps(created) }, { status: 201 });
   } catch (error) {
     console.error('Error creating product:', error);
@@ -126,7 +126,7 @@ export async function DELETE(request) {
       body.ids.forEach((id) => tx.delete(id));
       await tx.commit();
       // Purge ISR cache so deleted products disappear immediately on the storefront.
-      revalidateTag('products');
+      revalidateTag('products', { expire: 0 });
       return NextResponse.json(
         { success: true, message: `${body.ids.length} products deleted successfully` },
         { status: 200 }

@@ -12,7 +12,7 @@ export default function Footer() {
     const [message, setMessage] = useState('');
     const settings = useSiteSettings();
     const logoSrc = settings?.logoUrl || '/logo.png';
-    const storeName = settings?.storeName || 'NazishApparels';
+    const storeName = settings?.storeName || 'GIFurniture';
 
     const handleWhatsAppSubmit = (e) => {
         e.preventDefault();
@@ -109,7 +109,7 @@ export default function Footer() {
                                     <FaFacebook size={24} />
                                 </Link> */}
                                 <Link
-                                    href="https://www.instagram.com/nazishapparels/"
+                                    href="https://www.instagram.com/gifurniture/"
                                     className="text-secondary hover:text-primary transition-all duration-300 active:scale-95"
                                     aria-label="Instagram"
                                 >

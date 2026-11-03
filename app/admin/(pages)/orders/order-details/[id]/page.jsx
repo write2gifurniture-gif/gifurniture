@@ -416,7 +416,7 @@ const OrderDetailPage = () => {
 <body>
   <div class="header">
     <div>
-      <h1>Nazish Apparels</h1>
+      <h1>GI Furniture</h1>
       <p class="muted">Invoice</p>
     </div>
     <div style="text-align:right">
@@ -449,7 +449,7 @@ const OrderDetailPage = () => {
     <tr><td>Tax</td><td style="text-align:right">${formatCurrency(order.tax || 0)}</td></tr>
     <tr class="grand"><td>Total</td><td style="text-align:right">${formatCurrency(order.total)}</td></tr>
   </table>
-  <div class="footer">Thank you for shopping with Nazish Apparels</div>
+  <div class="footer">Thank you for shopping with GI Furniture</div>
 </body>
 </html>`;
     printWindow.document.open();

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/email';
 
-const CONTACT_TO = process.env.CONTACT_TO || 'nazishapparelspk@gmail.com';
+const CONTACT_TO = process.env.CONTACT_TO || 'gifurniture@gmail.com';
 
 const REQUIRED_FIELDS = ['name', 'email', 'subject', 'message'];
 
@@ -21,13 +21,13 @@ function buildHtmlTable(fields) {
   <body style="font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;padding:24px;background:#fafafa;">
     <div style="max-width:640px;margin:0 auto;background:#fff;border-radius:6px;overflow:hidden;border:1px solid #e5e5e5;">
       <div style="background:#1a1a1a;color:#fff;padding:18px 24px;font-size:18px;font-weight:bold;">
-        New Contact Inquiry &mdash; NazishApparels
+        New Contact Inquiry &mdash; GIFurniture
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:14px;">
         ${rows}
       </table>
       <div style="padding:14px 24px;color:#888;font-size:12px;">
-        Sent from the contact form on nazishapparels.com
+        Sent from the contact form on gifurniture.com
       </div>
     </div>
   </body>

@@ -12,7 +12,7 @@ const testimonials = [
     {
         id: 2,
         quote:
-            'NazishApparels captures the essence of heritage with such modern grace. The fabric quality is exceptional.',
+            'GIFurniture captures the essence of heritage with such modern grace. The fabric quality is exceptional.',
         name: 'Zahra K.',
         location: 'Dubai, UAE',
     },

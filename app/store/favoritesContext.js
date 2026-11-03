@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
-const STORAGE_KEY = 'nazishapparels_favorites';
+const STORAGE_KEY = 'gifurniture_favorites';
 
 const FavoritesContext = createContext(null);
 

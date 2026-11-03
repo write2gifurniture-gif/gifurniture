@@ -55,7 +55,7 @@ export async function PUT(request, { params }) {
 
     await client.patch(id).set(body).commit();
     // Purge ISR cache so edits appear immediately on the storefront.
-    revalidateTag('products');
+    revalidateTag('products', { expire: 0 });
     const product = await client.fetch(`*[_type == "product" && _id == $id][0]${PRODUCT_PROJECTION}`, { id });
 
     return NextResponse.json({ success: true, product }, { status: 200 });

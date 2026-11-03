@@ -92,7 +92,7 @@ function cartReducer(state, action) {
 
             // Save to localStorage
             if (typeof window !== 'undefined') {
-                localStorage.setItem('nazishapparels_cart', JSON.stringify(newCartItems));
+                localStorage.setItem('gifurniture_cart', JSON.stringify(newCartItems));
             }
 
             return {
@@ -106,7 +106,7 @@ function cartReducer(state, action) {
             const newCartItems = state.cartItems.filter(item => item.id !== itemId);
 
             if (typeof window !== 'undefined') {
-                localStorage.setItem('nazishapparels_cart', JSON.stringify(newCartItems));
+                localStorage.setItem('gifurniture_cart', JSON.stringify(newCartItems));
             }
 
             return {
@@ -124,7 +124,7 @@ function cartReducer(state, action) {
             );
 
             if (typeof window !== 'undefined') {
-                localStorage.setItem('nazishapparels_cart', JSON.stringify(newCartItems));
+                localStorage.setItem('gifurniture_cart', JSON.stringify(newCartItems));
             }
 
             return {
@@ -172,7 +172,7 @@ function cartReducer(state, action) {
             }
 
             if (typeof window !== 'undefined') {
-                localStorage.setItem('nazishapparels_cart', JSON.stringify(newCartItems));
+                localStorage.setItem('gifurniture_cart', JSON.stringify(newCartItems));
             }
 
             return {
@@ -183,8 +183,8 @@ function cartReducer(state, action) {
 
         case CART_ACTIONS.CLEAR_CART: {
             if (typeof window !== 'undefined') {
-                localStorage.removeItem('nazishapparels_cart');
-                localStorage.removeItem('nazishapparels_coupon');
+                localStorage.removeItem('gifurniture_cart');
+                localStorage.removeItem('gifurniture_coupon');
             }
             return {
                 ...state,
@@ -195,7 +195,7 @@ function cartReducer(state, action) {
 
         case CART_ACTIONS.APPLY_COUPON: {
             if (typeof window !== 'undefined') {
-                localStorage.setItem('nazishapparels_coupon', JSON.stringify(action.payload));
+                localStorage.setItem('gifurniture_coupon', JSON.stringify(action.payload));
             }
             return {
                 ...state,
@@ -205,7 +205,7 @@ function cartReducer(state, action) {
 
         case CART_ACTIONS.REMOVE_COUPON: {
             if (typeof window !== 'undefined') {
-                localStorage.removeItem('nazishapparels_coupon');
+                localStorage.removeItem('gifurniture_coupon');
             }
             return {
                 ...state,
@@ -226,7 +226,7 @@ export function CartProvider({ children }) {
     // Hydrate cart from localStorage on mount
     useEffect(() => {
         if (typeof window !== 'undefined') {
-            const savedCart = localStorage.getItem('nazishapparels_cart');
+            const savedCart = localStorage.getItem('gifurniture_cart');
             if (savedCart) {
                 try {
                     const parsed = JSON.parse(savedCart);
@@ -238,7 +238,7 @@ export function CartProvider({ children }) {
                 }
             }
             
-            const savedCoupon = localStorage.getItem('nazishapparels_coupon');
+            const savedCoupon = localStorage.getItem('gifurniture_coupon');
             if (savedCoupon) {
                 try {
                     const parsed = JSON.parse(savedCoupon);

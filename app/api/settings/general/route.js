@@ -22,6 +22,7 @@ const EDITABLE_FIELDS = [
   'zipCode',
   'country',
   'logo',
+  'favicon',
   'logoAlt',
   'typography',
   'theme',
@@ -41,6 +42,7 @@ const EDITABLE_FIELDS = [
 const SETTINGS_PROJECTION = `{
   ...,
   "logoUrl": select(logo.asset._ref != null => logo.asset->url),
+  "faviconUrl": select(favicon.asset._ref != null => favicon.asset->url),
   "logoAlt": coalesce(logo.alt, ""),
   heroBanners[]{
     ...,
@@ -83,11 +85,11 @@ const SETTINGS_PROJECTION = `{
 }`;
 
 const DEFAULT_SETTINGS = {
-  storeName: 'NazishApparels',
-  legalName: 'NazishApparels Fashion House',
+  storeName: 'GIFurniture',
+  legalName: 'GIFurniture Fashion House',
   industry: 'Fashion',
-  senderEmail: 'hello@nazishapparels.com',
-  accountEmail: 'info@nazishapparels.com',
+  senderEmail: 'hello@gifurniture.com',
+  accountEmail: 'info@gifurniture.com',
   phoneNumber: '',
   timezone: '(GMT+05:00) Pakistan Standard Time',
   unitSystem: 'Metric system (kg, cm, etc.)',
@@ -100,6 +102,8 @@ const DEFAULT_SETTINGS = {
   country: 'Pakistan',
   logo: null,
   logoUrl: null,
+  favicon: null,
+  faviconUrl: null,
   logoAlt: '',
   typography: { headingFont: 'EB Garamond', bodyFont: 'Manrope' },
   theme: null,
@@ -178,7 +182,7 @@ export async function PUT(request) {
     }
 
     // Purge caches so the new logo/name show up on the storefront immediately.
-    revalidateTag('site-settings');
+    revalidateTag('site-settings', { expire: 0 });
     revalidatePath('/');
     revalidatePath('/about');
     revalidatePath('/contact');
