@@ -2,7 +2,7 @@
 // components/Footer.jsx
 import Link from 'next/link';
 import { useState } from 'react';
-import { FaFacebook, FaInstagram, FaTiktok, FaWhatsapp } from 'react-icons/fa';
+import { FaFacebook, FaInstagram, FaTiktok, FaWhatsapp, FaPinterest } from 'react-icons/fa';
 import Image from 'next/image';
 import { useSiteSettings } from '../store/siteSettingsContext';
 import { X, Send } from 'lucide-react';
@@ -115,13 +115,7 @@ export default function Footer() {
                                 >
                                     <FaInstagram size={24} />
                                 </Link>
-                                {/* <Link
-                                    href="#"
-                                    className="text-secondary hover:text-primary transition-all duration-300 active:scale-95"
-                                    aria-label="TikTok"
-                                >
-                                    <FaTiktok size={24} />
-                                </Link> */}
+                                <Link href="https://www.pinterest.com/gifurniturepk/" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-primary transition-all duration-300 active:scale-95" aria-label="Pinterest"><FaPinterest size={24} /></Link>
                             </div>
                             <div className="mt-8">
                                 <p className="text-label-sm font-label-sm text-on-surface-variant">
