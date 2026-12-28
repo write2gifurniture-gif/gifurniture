@@ -6,7 +6,7 @@ import LayoutWrapper from '../_components/LayoutWrapper';
 import RecentPurchasePopup from '../_components/RecentPurchasePopup';
 import ScrollAnimations from '../_components/ScrollAnimations';
 import CategorySidebar from '../_components/CategorySidebar';
-import WhatsAppFloatingButton from '../_components/WhatsAppFloatingButton';
+import WhatsAppFloatingButton from '../_components/WhatsAppFloatingButton'; import { FaInstagram, FaPinterest, FaWhatsapp } from 'react-icons/fa';
 
 export const revalidate = 300;
 
@@ -43,7 +43,7 @@ export default async function PublicLayout({ children }) {
                             {children}
                             <WhatsAppFloatingButton />
                         </div>
-                    </main>
+                    <footer className="flex items-center justify-between gap-4 px-4 md:px-8 py-3 bg-[#171310] text-white/80 text-xs border-t border-[#b98a3e]/40"><span>© 2026 GI Furniture — Luxury Living</span><span className="flex items-center gap-4"><a href="https://www.instagram.com/gifurniture/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-[#d4af6a] transition-colors"><FaInstagram size={18} /></a><a href="https://www.pinterest.com/gifurniturepk/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" className="hover:text-[#d4af6a] transition-colors"><FaPinterest size={18} /></a><a href="https://wa.me/+923124190029" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="hover:text-[#d4af6a] transition-colors"><FaWhatsapp size={18} /></a></span></footer></main>
                 </LayoutWrapper>
             </div>
         </SiteSettingsProvider>
