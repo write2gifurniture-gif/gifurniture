@@ -77,7 +77,7 @@ export default async function RootLayout({ children }) {
                         </CartProvider>
                     </AuthProvider>
                 </SiteSettingsProvider>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FurnitureStore', name: 'GI Furniture', url: 'https://www.gifurniture.store', email: 'write2gifurniture@gmail.com', address: { '@type': 'PostalAddress', streetAddress: 'Plaza No. 3, Near Waleed Super Store, Saeed Road, Canal Bank, Fateh Garh', addressLocality: 'Lahore', addressCountry: 'PK' }, sameAs: ['https://www.instagram.com/gifurniturepk/'] }) }} /></body>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FurnitureStore', name: 'GI Furniture', url: 'https://www.gifurniture.store', email: 'write2gifurniture@gmail.com', address: { '@type': 'PostalAddress', streetAddress: 'Plaza No. 3, Near Waleed Super Store, Saeed Road, Canal Bank, Fateh Garh', addressLocality: 'Lahore', addressCountry: 'PK' }, sameAs: ['https://www.instagram.com/gifurniture2/', 'https://www.instagram.com/gifurniturepk/', 'https://www.facebook.com/gifurniture2/', 'https://www.tiktok.com/@gifurniture2', 'https://www.youtube.com/@gifurniture2', 'https://www.linkedin.com/company/gifurniture2/'], telephone: '+92-324-4307808', openingHours: 'Mo-Sa 11:30-22:00' }) }} /></body>
         </html>
     );
 }
