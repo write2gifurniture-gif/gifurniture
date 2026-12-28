@@ -1,8 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    unoptimized: true,
-    // Serve AVIF/WebP to browsers that support them (much smaller than JPG/PNG)
+    // Sanity CDN resizes/formats images; bypass Vercel Image Optimization (402 on Hobby)
+    loader: 'custom',
+    loaderFile: './lib/sanityLoader.js',
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 7,
     localPatterns: [
