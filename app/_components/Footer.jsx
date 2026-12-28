@@ -11,7 +11,7 @@ export default function Footer() {
     const [isOpen, setIsOpen] = useState(false);
     const [message, setMessage] = useState('');
     const settings = useSiteSettings();
-    const logoSrc = settings?.logoUrl || '/logo.png';
+    const logoSrc = settings?.logoUrl || '/logo.webp';
     const storeName = settings?.storeName || 'GIFurniture';
 
     const handleWhatsAppSubmit = (e) => {
@@ -36,7 +36,7 @@ export default function Footer() {
                             <Image src={logoSrc} width="150" height="100" alt={storeName} />
                         </Link>
                         <p className="text-body-lg font-body-md text-on-surface-variant leading-relaxed">
-                            Dedicated to the art of fine clothing, fusing age-old traditions of tailoring with modern, elegant design.
+                            Dedicated to the art of luxury furniture, fusing timeless craftsmanship with modern, elegant design for beautiful homes across Pakistan.
                         </p>
                     </div>
 
@@ -49,17 +49,17 @@ export default function Footer() {
                             </h4>
                             <ul className="space-y-4">
                                 {[
-                                    { name: 'New Arrivals', slug: 'new-arrivals' },
-                                    { name: 'Lawn', slug: 'lawn' },
-                                    { name: 'Chiffon', slug: 'chiffon' },
-                                    { name: '2PC Collection', slug: '2pc-collection' },
-                                    { name: '3PC Collection', slug: '3pc-collection' },
-                                    { name: 'Unstitched', slug: 'unstitched' },
-                                    { name: 'Stitched', slug: 'stitched' },
+                                    { name: 'Sofas', slug: 'sofa' },
+                                    { name: 'Bed Sets', slug: 'bed' },
+                                    { name: 'Dining', slug: 'dining' },
+                                    { name: 'Wardrobes', slug: 'wardrobe' },
+                                    { name: 'Chairs', slug: 'chair' },
+                                    { name: 'Tables', slug: 'table' },
+                                    { name: 'Luxury Collection', slug: 'luxury' },
                                 ].map((cat) => (
                                     <li key={cat.slug}>
                                         <Link
-                                            href={`/collection/${cat.slug}`}
+                                            href={`/search?q=${cat.slug}`}
                                             className="text-on-surface-variant font-label-sm hover:text-secondary transition-all"
                                         >
                                             {cat.name}

@@ -140,11 +140,11 @@ function SearchPageInner() {
   const queryLabel = searchParams.get('q') || '';
 
   return (
-    <div className="flex-1 min-w-0 overflow-y-auto bg-white">
+    <div className="flex-1 min-w-0 overflow-y-auto gi-search-page">
       {/* ── Search hero strip ─────────────────────────────────────────────── */}
-      <section className="border-b border-secondary/10 py-8 px-margin-mobile md:px-margin-desktop">
+      <section className="gi-search-hero px-margin-mobile md:px-margin-desktop">
         <div className="max-w-container-max mx-auto">
-          <h1 className="font-display-lg text-primary mb-4 text-2xl">
+          <p className="gi-eyebrow">GI Furniture — Luxury Living</p><h1 className="gi-search-title">
             {queryLabel ? (
               <>Search results for <em className="not-italic font-bold">&ldquo;{queryLabel}&rdquo;</em></>
             ) : (
@@ -153,8 +153,8 @@ function SearchPageInner() {
           </h1>
 
           {/* Inline search form */}
-          <form onSubmit={handleSubmit} className="flex items-center gap-2 max-w-xl">
-            <div className="flex-1 flex items-center bg-white border border-gray-200 rounded-lg px-3 gap-2 shadow-sm focus-within:border-secondary focus-within:ring-1 focus-within:ring-secondary/20 transition-all">
+          <form onSubmit={handleSubmit} className="gi-search-form">
+            <div className="gi-search-input focus-within:border-secondary focus-within:ring-1 focus-within:ring-secondary/20 transition-all">
               <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
               <input
                 type="text"
@@ -172,7 +172,7 @@ function SearchPageInner() {
             </div>
             <button
               type="submit"
-              className="bg-secondary text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-secondary/90 transition-colors flex-shrink-0"
+              className="gi-search-button hover:bg-secondary/90 transition-colors flex-shrink-0"
             >
               Search
             </button>
