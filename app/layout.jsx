@@ -45,7 +45,7 @@ export async function generateMetadata() {
             template: `%s | ${storeName}`,
         },
         description: `Shop premium, handcrafted furniture from ${storeName}.`,
-        keywords: 'furniture, home decor, sofa, bed, dining, Pakistan',
+        keywords: 'furniture, home decor, sofa, bed, dining, Pakistan, Lahore', metadataBase: new URL('https://www.gifurniture.store'), alternates: { canonical: '/' }, openGraph: { type: 'website', locale: 'en_PK', url: 'https://www.gifurniture.store', siteName: storeName, title: `${storeName} | Premium Furniture in Lahore, Pakistan`, description: `Shop premium, handcrafted furniture from ${storeName} in Lahore, Pakistan.` }, twitter: { card: 'summary_large_image', title: `${storeName} | Premium Furniture`, description: `Shop premium, handcrafted furniture from ${storeName} in Lahore, Pakistan.` }, robots: { index: true, follow: true },         metadataBase: new URL('https://www.gifurniture.store'),         alternates: { canonical: '/' },         openGraph: { type: 'website', locale: 'en_PK', url: 'https://www.gifurniture.store', siteName: storeName, title: `${storeName} | Premium Furniture in Lahore, Pakistan`, description: `Shop premium, handcrafted furniture from ${storeName} in Lahore, Pakistan.` },         twitter: { card: 'summary_large_image', title: `${storeName} | Premium Furniture`, description: `Shop premium, handcrafted furniture from ${storeName} in Lahore, Pakistan.` },         robots: { index: true, follow: true },
         ...(settings.faviconUrl && { icons: { icon: settings.faviconUrl } }),
     };
 }
@@ -77,7 +77,7 @@ export default async function RootLayout({ children }) {
                         </CartProvider>
                     </AuthProvider>
                 </SiteSettingsProvider>
-            </body>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FurnitureStore', name: 'GI Furniture', url: 'https://www.gifurniture.store', email: 'write2gifurniture@gmail.com', address: { '@type': 'PostalAddress', streetAddress: 'Plaza No. 3, Near Waleed Super Store, Saeed Road, Canal Bank, Fateh Garh', addressLocality: 'Lahore', addressCountry: 'PK' }, sameAs: ['https://www.instagram.com/gifurniturepk/'] }) }} /></body>
         </html>
     );
 }
