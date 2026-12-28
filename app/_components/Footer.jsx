@@ -11,7 +11,7 @@ export default function Footer() {
     const [isOpen, setIsOpen] = useState(false);
     const [message, setMessage] = useState('');
     const settings = useSiteSettings();
-    const logoSrc = settings?.logoUrl || '/logo.webp';
+    const logoSrc = settings?.logoUrl || 'https://cdn.sanity.io/images/6p7s5w2v/production/efebcfc04bfc4eb4f4fbcff7b7f26e7c-417x308.png';
     const storeName = settings?.storeName || 'GIFurniture';
 
     const handleWhatsAppSubmit = (e) => {
