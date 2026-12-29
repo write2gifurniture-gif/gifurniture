@@ -34,7 +34,7 @@ const jost = Jost({
 // revalidateTag('site-settings', { expire: 0 }), so this is only a safety-net refresh.
 export const revalidate = 300;
 
-// Title, description and favicon come from Settings → General in the admin panel,
+// Title and description come from Settings (favicon is the official logo in public/favicon-*.png) → General in the admin panel,
 // so renaming the store there updates every browser tab title.
 export async function generateMetadata() {
     const settings = await getSiteSettings();
@@ -46,7 +46,7 @@ export async function generateMetadata() {
         },
         description: `Shop premium, handcrafted furniture from ${storeName}.`,
         keywords: 'furniture, home decor, sofa, bed, dining, Pakistan, Lahore', metadataBase: new URL('https://www.gifurniture.store'), alternates: { canonical: '/' }, openGraph: { type: 'website', locale: 'en_PK', url: 'https://www.gifurniture.store', siteName: storeName, title: `${storeName} | Premium Furniture in Lahore, Pakistan`, description: `Shop premium, handcrafted furniture from ${storeName} in Lahore, Pakistan.` }, twitter: { card: 'summary_large_image', title: `${storeName} | Premium Furniture`, description: `Shop premium, handcrafted furniture from ${storeName} in Lahore, Pakistan.` }, robots: { index: true, follow: true }, verification: { google: 'L_sQAhR7xaOMcYPCH3MaURReoaatcczdV6QzMzF5hHg' },         metadataBase: new URL('https://www.gifurniture.store'),         alternates: { canonical: '/' },         openGraph: { type: 'website', locale: 'en_PK', url: 'https://www.gifurniture.store', siteName: storeName, title: `${storeName} | Premium Furniture in Lahore, Pakistan`, description: `Shop premium, handcrafted furniture from ${storeName} in Lahore, Pakistan.` },         twitter: { card: 'summary_large_image', title: `${storeName} | Premium Furniture`, description: `Shop premium, handcrafted furniture from ${storeName} in Lahore, Pakistan.` },         robots: { index: true, follow: true }, verification: { google: 'L_sQAhR7xaOMcYPCH3MaURReoaatcczdV6QzMzF5hHg' },
-        icons: { icon: settings.faviconUrl || settings.logoUrl || 'https://cdn.sanity.io/images/6p7s5w2v/production/efebcfc04bfc4eb4f4fbcff7b7f26e7c-417x308.png', apple: settings.faviconUrl || settings.logoUrl || 'https://cdn.sanity.io/images/6p7s5w2v/production/efebcfc04bfc4eb4f4fbcff7b7f26e7c-417x308.png' }, verification: { other: { 'p:domain_verify': '0651304073d71ce25025b0ecbd177490' } },
+        icons: { icon: [{ url: '/favicon-512.png?v=20261229', sizes: '512x512', type: 'image/png' }, { url: '/favicon-192.png?v=20261229', sizes: '192x192', type: 'image/png' }, { url: '/favicon-32.png?v=20261229', sizes: '32x32', type: 'image/png' }], apple: '/favicon-192.png?v=20261229', shortcut: '/favicon-32.png?v=20261229' }, verification: { other: { 'p:domain_verify': '0651304073d71ce25025b0ecbd177490' } },
     };
 }
 
