@@ -76,7 +76,7 @@ export default function ProductCard({
         : Number(String(price).replace(/[^0-9.]/g, ''));
 
     const discountPct = compareNum && compareNum > saleNum && saleNum > 0
-        ? Math.round((1 - saleNum / compareNum) * 100)
+        ? Math.round(((compareNum - saleNum) / saleNum) * 100)
         : null;
 
     // Price displays
@@ -116,7 +116,7 @@ export default function ProductCard({
                 {/* Discount badge — top-left pill (LAAM style) */}
                 {discountPct && (
                     <div className="absolute top-2.5 left-2.5 z-10 bg-[#e91e63] text-white text-[11px] font-bold px-2 py-1 rounded-md leading-none select-none shadow-sm">
-                        -{discountPct}%
+                        {discountPct}% OFF
                     </div>
                 )}
 
