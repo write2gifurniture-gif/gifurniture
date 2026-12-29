@@ -41,7 +41,7 @@ function FavoriteItem({ item, onRemove }) {
     const compareNum = typeof item.compareAtPrice === 'number' ? item.compareAtPrice : null;
     const saleNum = item.priceNumeric || 0;
     const discountPct = compareNum && compareNum > saleNum && saleNum > 0
-        ? Math.round((1 - saleNum / compareNum) * 100)
+        ? Math.round(((compareNum - saleNum) / saleNum) * 100)
         : null;
 
     return (
@@ -63,7 +63,7 @@ function FavoriteItem({ item, onRemove }) {
                 )}
                 {discountPct && (
                     <span className="absolute top-1.5 left-1.5 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-sm">
-                        -{discountPct}%
+                        {discountPct}% OFF
                     </span>
                 )}
             </Link>
