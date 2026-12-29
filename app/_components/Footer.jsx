@@ -109,13 +109,13 @@ export default function Footer() {
                                     <FaFacebook size={24} />
                                 </Link> */}
                                 <Link
-                                    href="https://www.instagram.com/gifurniture/"
+                                    href="https://www.instagram.com/gifurniturepk/"
                                     className="text-secondary hover:text-primary transition-all duration-300 active:scale-95"
-                                    aria-label="Instagram"
+                                    aria-label="GI Furniture (@gifurniturepk) on Instagram" title="GI Furniture (@gifurniturepk) on Instagram"
                                 >
                                     <FaInstagram size={24} />
                                 </Link>
-                                <Link href="https://www.pinterest.com/gifurniturepk/" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-primary transition-all duration-300 active:scale-95" aria-label="Pinterest"><FaPinterest size={24} /></Link>
+                                <Link href="https://www.pinterest.com/gifurniturepk/" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-primary transition-all duration-300 active:scale-95" aria-label="GI Furniture (@gifurniturepk) on Pinterest" title="GI Furniture (@gifurniturepk) on Pinterest"><FaPinterest size={24} /></Link><Link href="https://wa.me/923244307808" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-primary transition-all duration-300 active:scale-95" aria-label="GI Furniture (@gifurniturepk) on WhatsApp" title="GI Furniture (@gifurniturepk) on WhatsApp"><FaWhatsapp size={24} /></Link>
                             </div>
                             <div className="mt-8">
                                 <p className="text-label-sm font-label-sm text-on-surface-variant">
