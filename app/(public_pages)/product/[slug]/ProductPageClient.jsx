@@ -517,7 +517,7 @@ export default function ProductPageClient({ initialProduct }) {
                                         <>
                                             <p className="text-sm text-on-surface-variant line-through">{Number(product.compareAtPrice).toLocaleString()} PKR</p>
                                             <span className="text-[11px] font-bold text-white bg-red-600 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                                                Save {Math.round((1 - product.price / product.compareAtPrice) * 100)}%
+                                                {Math.round(((product.compareAtPrice - product.price) / product.price) * 100)}% OFF
                                             </span>
                                         </>
                                     )}
